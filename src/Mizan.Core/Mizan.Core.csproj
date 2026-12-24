@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Core = the rules of the weighbridge. No UI, no serial port, no database engine in here. -->
+  <PropertyGroup>
+    <RootNamespace>Mizan.Core</RootNamespace>
+    <AssemblyName>Mizan.Core</AssemblyName>
+  </PropertyGroup>
+
+</Project>

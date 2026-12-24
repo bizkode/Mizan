@@ -1,0 +1,49 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="using:Mizan.App.Controls"
+             xmlns:loc="using:Mizan.App.Infrastructure"
+             xmlns:vm="using:Mizan.ViewModels.MasterData"
+             xmlns:tabs="using:Mizan.App.Views.MasterData"
+             x:Class="Mizan.App.Views.MasterData.MasterDataView"
+             x:DataType="vm:MasterDataViewModel">
+
+  <!-- Each tab is shown by the view that matches its view-model. -->
+  <UserControl.DataTemplates>
+    <DataTemplate DataType="vm:CustomersTabViewModel"><tabs:CustomersTabView /></DataTemplate>
+    <DataTemplate DataType="vm:MaterialsTabViewModel"><tabs:MaterialsTabView /></DataTemplate>
+    <DataTemplate DataType="vm:VehiclesTabViewModel"><tabs:VehiclesTabView /></DataTemplate>
+    <DataTemplate DataType="vm:LocationsTabViewModel"><tabs:LocationsTabView /></DataTemplate>
+    <DataTemplate DataType="vm:UsersTabViewModel"><tabs:UsersTabView /></DataTemplate>
+    <DataTemplate DataType="vm:CompanyTabViewModel"><tabs:CompanyTabView /></DataTemplate>
+    <DataTemplate DataType="vm:FeesTabViewModel"><tabs:FeesTabView /></DataTemplate>
+  </UserControl.DataTemplates>
+
+  <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+    <Border Padding="16,12" MaxWidth="1500" HorizontalAlignment="Stretch">
+      <StackPanel Spacing="10">
+        <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
+          <ListBox Classes="tabs" ItemsSource="{Binding Tabs}" SelectedItem="{Binding SelectedTab, Mode=TwoWay}">
+            <ListBox.ItemsPanel>
+              <ItemsPanelTemplate><StackPanel Orientation="Horizontal" /></ItemsPanelTemplate>
+            </ListBox.ItemsPanel>
+            <ListBox.ItemTemplate>
+              <DataTemplate x:DataType="vm:MasterTabViewModel">
+                <StackPanel Orientation="Horizontal" Spacing="9">
+                  <c:Icon Key="{Binding IconKey}" Width="18" Height="18" VerticalAlignment="Center" />
+                  <TextBlock Text="{Binding Title}" FontWeight="SemiBold" VerticalAlignment="Center" />
+                  <c:Icon Key="lock" Width="13" Height="13" VerticalAlignment="Center" IsVisible="{Binding IsLockedNow}" />
+                </StackPanel>
+              </DataTemplate>
+            </ListBox.ItemTemplate>
+          </ListBox>
+        </ScrollViewer>
+
+        <!-- the paid tabs (customers, materials, vehicles, places) sit under a padlock while the licence does not allow them -->
+        <Panel>
+          <ContentControl Content="{Binding SelectedTab}" />
+          <c:LockOverlay IsLocked="{Binding SelectedTab.IsLockedNow}" Command="{Binding SelectedTab.License.OpenCommand}" />
+        </Panel>
+      </StackPanel>
+    </Border>
+  </ScrollViewer>
+</UserControl>

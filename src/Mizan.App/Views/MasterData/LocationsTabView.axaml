@@ -1,0 +1,57 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="using:Mizan.App.Controls"
+             xmlns:loc="using:Mizan.App.Infrastructure"
+             xmlns:common="using:Mizan.App.Views.Common"
+             xmlns:vm="using:Mizan.ViewModels.MasterData"
+             xmlns:d="using:Mizan.Core.Domain"
+             x:Class="Mizan.App.Views.MasterData.LocationsTabView"
+             x:DataType="vm:LocationsTabViewModel">
+  <c:SplitPanel SideWidth="440" Breakpoint="940" Gap="10">
+    <!-- the list -->
+    <Border Classes="card">
+      <StackPanel Spacing="8">
+        <Grid ColumnDefinitions="*,Auto">
+          
+          <Button Grid.Column="1" Classes="primary" Command="{Binding NewCommand}">
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <c:Icon Key="plus" Width="18" Height="18" />
+              <TextBlock Text="{loc:T master.new}" VerticalAlignment="Center" />
+            </StackPanel>
+          </Button>
+        </Grid>
+        <ListBox Classes="list" MaxHeight="440" ItemsSource="{Binding Items}" SelectedItem="{Binding Selected, Mode=TwoWay}">
+          <ListBox.ItemTemplate>
+            <DataTemplate x:DataType="d:Location">
+              <TextBlock Text="{Binding Name}" FontWeight="SemiBold" />
+            </DataTemplate>
+          </ListBox.ItemTemplate>
+        </ListBox>
+      </StackPanel>
+    </Border>
+    <!-- the form -->
+    <Border Classes="card">
+      <StackPanel Spacing="8">
+        <StackPanel>
+          <TextBlock Classes="label" Text="{loc:T master.name}" />
+          <TextBox Text="{Binding Name, Mode=TwoWay}" />
+        </StackPanel>
+        <common:MessageBanner DataContext="{Binding Message}" />
+        <WrapPanel Orientation="Horizontal">
+          <Button Classes="success" Margin="0,0,10,8" Command="{Binding SaveCommand}">
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <c:Icon Key="save" Width="18" Height="18" />
+              <TextBlock Text="{loc:T master.save}" VerticalAlignment="Center" />
+            </StackPanel>
+          </Button>
+          <Button Classes="danger" Margin="0,0,10,8" Command="{Binding DeleteCommand}">
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <c:Icon Key="void" Width="18" Height="18" />
+              <TextBlock Text="{loc:T master.delete}" VerticalAlignment="Center" />
+            </StackPanel>
+          </Button>
+        </WrapPanel>
+      </StackPanel>
+    </Border>
+  </c:SplitPanel>
+</UserControl>

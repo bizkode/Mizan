@@ -1,0 +1,343 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="using:Mizan.App.Controls"
+             xmlns:loc="using:Mizan.App.Infrastructure"
+             xmlns:common="using:Mizan.App.Views.Common"
+             xmlns:vm="using:Mizan.ViewModels.Weighing"
+             xmlns:vi="using:Mizan.ViewModels.Infrastructure"
+             x:Class="Mizan.App.Views.Weighing.WeighingView"
+             x:DataType="vm:WeighingViewModel">
+
+  <!-- the success animation: when a ticket is created or completed the card pops in, the check mark follows a moment later,
+       and everything fades away again by itself (the view-model switches ShowSuccess on for about two and a half seconds) -->
+  <UserControl.Styles>
+    <Style Selector="Border.successcard">
+      <Setter Property="Opacity" Value="0" />
+      <Setter Property="RenderTransform" Value="scale(0.75)" />
+      <Setter Property="Transitions">
+        <Transitions>
+          <DoubleTransition Property="Opacity" Duration="0:0:0.25" />
+          <TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.4" Easing="CubicEaseOut" />
+        </Transitions>
+      </Setter>
+    </Style>
+    <Style Selector="Border.successcard.show">
+      <Setter Property="Opacity" Value="1" />
+      <Setter Property="RenderTransform" Value="scale(1)" />
+    </Style>
+    <Style Selector="c|Icon.successcheck">
+      <Setter Property="RenderTransform" Value="scale(0.2)" />
+      <Setter Property="Transitions">
+        <Transitions>
+          <TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.4" Delay="0:0:0.2" Easing="CubicEaseOut" />
+        </Transitions>
+      </Setter>
+    </Style>
+    <Style Selector="Border.successcard.show c|Icon.successcheck"><Setter Property="RenderTransform" Value="scale(1)" /></Style>
+  </UserControl.Styles>
+
+  <!-- Compact on purpose: at the normal window size every input field is on screen at once. The scroll bar only appears
+       when the window itself is made very small. -->
+  <Panel>
+  <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+    <Border Padding="14,10" MaxWidth="1600" HorizontalAlignment="Stretch">
+      <c:SplitPanel SideWidth="320" Breakpoint="940" Gap="12">
+
+        <!-- =================================================== MAIN: live weight, mode, form, actions -->
+        <StackPanel Spacing="8">
+
+          <!-- the live weight: digits only. Everything else about the scale sits around the digits, never inside. -->
+          <Border CornerRadius="14" Background="{DynamicResource DisplayBg}" Padding="16,8,16,8">
+            <StackPanel Spacing="0">
+              <Grid ColumnDefinitions="Auto,*,Auto">
+                <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                  <c:Icon Key="scale" Width="18" Height="18" Foreground="{DynamicResource DisplayMuted}" />
+                  <TextBlock Text="{loc:T live.title}" Foreground="{DynamicResource DisplayMuted}" FontWeight="SemiBold" VerticalAlignment="Center" />
+                  <TextBlock Text="{loc:T weigh.unit_kg}" Foreground="{DynamicResource Gold}" FontWeight="Bold" VerticalAlignment="Center" />
+                </StackPanel>
+                <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" Margin="14,0" VerticalAlignment="Center" HorizontalAlignment="Left">
+                  <Ellipse Width="8" Height="8" VerticalAlignment="Center" Fill="{Binding Live.LinkTone, Converter={x:Static loc:ToneBrushConverter.Instance}}" />
+                  <TextBlock Text="{Binding Live.LinkText}" Foreground="{DynamicResource DisplayMuted}" FontSize="12" TextTrimming="CharacterEllipsis" MaxWidth="260" VerticalAlignment="Center" />
+                  <TextBlock Text="{Binding Live.PortDetail}" Foreground="{DynamicResource DisplayMuted}" Opacity="0.7" FontSize="12" IsVisible="{Binding Live.HasPortDetail}" VerticalAlignment="Center" />
+                </StackPanel>
+                <Border Grid.Column="2" CornerRadius="999" Padding="10,3" Background="{DynamicResource DisplayPill}">
+                  <StackPanel Orientation="Horizontal" Spacing="7">
+                    <Ellipse Width="9" Height="9" VerticalAlignment="Center" Fill="{Binding Live.StateTone, Converter={x:Static loc:ToneBrushConverter.Instance}}" />
+                    <TextBlock Text="{Binding Live.StateText}" Foreground="White" FontWeight="Bold" FontSize="12" VerticalAlignment="Center" />
+                  </StackPanel>
+                </Border>
+              </Grid>
+
+              <Viewbox StretchDirection="DownOnly" MaxHeight="84" Margin="0,2,0,0">
+                <TextBlock Classes="digits" Classes.stable="{Binding Live.IsStable}" Classes.moving="{Binding Live.IsMoving}" Classes.nosignal="{Binding !Live.HasSignal}"
+                           FontSize="120" HorizontalAlignment="Center" Text="{Binding Live.WeightText}" />
+              </Viewbox>
+            </StackPanel>
+          </Border>
+
+          <!-- which weighing is this, and where does the weight come from -->
+          <Grid ColumnDefinitions="*,Auto">
+            <StackPanel Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+              <Border Classes="chip open" Padding="12,4">
+                <TextBlock Text="{Binding StepText}" FontSize="13" />
+              </Border>
+              <TextBlock Classes="muted" Text="{Binding ActiveInfo}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" IsVisible="{Binding IsSecondWeighing}" />
+            </StackPanel>
+            <Border Grid.Column="1" Classes="segments">
+              <StackPanel Orientation="Horizontal">
+                <Button Classes="segment" Classes.active="{Binding IsScaleMode}" Command="{Binding UseScaleCommand}">
+                  <StackPanel Orientation="Horizontal" Spacing="7">
+                    <c:Icon Key="scale" Width="16" Height="16" />
+                    <TextBlock Text="{loc:T weigh.mode_scale}" VerticalAlignment="Center" />
+                  </StackPanel>
+                </Button>
+                <Button Classes="segment" Classes.active="{Binding IsManual}" Command="{Binding UseManualCommand}">
+                  <StackPanel Orientation="Horizontal" Spacing="7">
+                    <c:Icon Key="keyboard" Width="16" Height="16" />
+                    <TextBlock Text="{loc:T weigh.mode_manual}" VerticalAlignment="Center" />
+                  </StackPanel>
+                </Button>
+              </StackPanel>
+            </Border>
+          </Grid>
+
+          <!-- one card with every input of the weighing -->
+          <Border Classes="card" Padding="12,10">
+            <StackPanel Spacing="8">
+
+              <!-- manual entry: type the weights (only in manual mode) -->
+              <Border Classes="soft" Padding="10,8" IsVisible="{Binding IsManual}">
+                <StackPanel Spacing="6">
+                  <c:AdaptiveGrid MinItemWidth="190" MaxColumns="3">
+                    <StackPanel IsVisible="{Binding CanTypeFirst}">
+                      <TextBlock Classes="label" Text="{loc:T weigh.manual_first}" />
+                      <TextBox Text="{Binding ManualFirst, Mode=TwoWay}" Watermark="0" FontSize="16" FontWeight="SemiBold" />
+                    </StackPanel>
+                    <StackPanel IsVisible="{Binding !CanTypeFirst}">
+                      <TextBlock Classes="label" Text="{loc:T weigh.first_weight}" />
+                      <Border Classes="soft" Padding="10,0" MinHeight="34" Background="{DynamicResource Surface}">
+                        <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                          <c:Icon Key="lock" Width="16" Height="16" VerticalAlignment="Center" />
+                          <TextBlock Text="{Binding FirstWeightText}" FontWeight="Bold" FontSize="16" VerticalAlignment="Center" />
+                          <TextBlock Text="{loc:T weigh.unit_kg}" Classes="muted" VerticalAlignment="Center" />
+                          <TextBlock Text="{Binding FirstWeightSource}" Classes="caption" VerticalAlignment="Center" />
+                        </StackPanel>
+                      </Border>
+                    </StackPanel>
+                    <StackPanel>
+                      <TextBlock Classes="label" Text="{loc:T weigh.manual_second}" />
+                      <TextBox Text="{Binding ManualSecond, Mode=TwoWay}" Watermark="0" FontSize="16" FontWeight="SemiBold" IsEnabled="{Binding CanTypeSecond}" />
+                    </StackPanel>
+                  </c:AdaptiveGrid>
+                  <TextBlock Classes="caption wrap" Text="{Binding ManualHint}" />
+                </StackPanel>
+              </Border>
+
+              <!-- ticket details -->
+              <Grid ColumnDefinitions="Auto,*">
+                <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                  <c:Icon Key="receipt" Width="18" Height="18" Foreground="{DynamicResource Brand}" />
+                  <TextBlock Classes="h3" Text="{loc:T weigh.ticket_details}" />
+                </StackPanel>
+                <TextBlock Grid.Column="1" Classes="caption" Text="{loc:T weigh.required_hint}" HorizontalAlignment="Right" VerticalAlignment="Center"
+                           TextTrimming="CharacterEllipsis" Margin="12,0,0,0" />
+              </Grid>
+
+              <c:AdaptiveGrid MinItemWidth="190" MaxColumns="3">
+                <StackPanel>
+                  <TextBlock Classes="label" Text="{loc:T weigh.plate}" />
+                  <AutoCompleteBox ItemsSource="{Binding PlateNames}" Text="{Binding Plate, Mode=TwoWay}" FilterMode="Contains" MinimumPrefixLength="0" />
+                </StackPanel>
+                <StackPanel>
+                  <TextBlock Classes="label" Text="{loc:T weigh.trailer}" />
+                  <TextBox Text="{Binding Trailer, Mode=TwoWay}" />
+                </StackPanel>
+                <StackPanel>
+                  <StackPanel Orientation="Horizontal" Spacing="4">
+                    <TextBlock Classes="label" Text="{loc:T weigh.customer}" />
+                    <TextBlock Classes="label" Text="*" Foreground="{DynamicResource Danger}" IsVisible="{Binding CustomerRequired}" />
+                    <TextBlock Classes="label error" Text="{loc:T common.required}" IsVisible="{Binding CustomerInvalid}" />
+                  </StackPanel>
+                  <AutoCompleteBox ItemsSource="{Binding CustomerNames}" Text="{Binding Customer, Mode=TwoWay}" FilterMode="Contains" MinimumPrefixLength="0"
+                                   Classes.invalid="{Binding CustomerInvalid}" />
+                </StackPanel>
+                <StackPanel>
+                  <StackPanel Orientation="Horizontal" Spacing="4">
+                    <TextBlock Classes="label" Text="{loc:T weigh.material}" />
+                    <TextBlock Classes="label" Text="*" Foreground="{DynamicResource Danger}" IsVisible="{Binding MaterialRequired}" />
+                    <TextBlock Classes="label error" Text="{loc:T common.required}" IsVisible="{Binding MaterialInvalid}" />
+                  </StackPanel>
+                  <AutoCompleteBox ItemsSource="{Binding MaterialNames}" Text="{Binding Material, Mode=TwoWay}" FilterMode="Contains" MinimumPrefixLength="0"
+                                   Classes.invalid="{Binding MaterialInvalid}" />
+                </StackPanel>
+                <StackPanel>
+                  <TextBlock Classes="label" Text="{loc:T weigh.from}" />
+                  <AutoCompleteBox ItemsSource="{Binding LocationNames}" Text="{Binding ComeFrom, Mode=TwoWay}" FilterMode="Contains" MinimumPrefixLength="0" />
+                </StackPanel>
+                <StackPanel>
+                  <TextBlock Classes="label" Text="{loc:T weigh.to}" />
+                  <AutoCompleteBox ItemsSource="{Binding LocationNames}" Text="{Binding GoTo, Mode=TwoWay}" FilterMode="Contains" MinimumPrefixLength="0" />
+                </StackPanel>
+                <!-- truck type: the tile decides the weighing fee (shown beside the tiles) -->
+                <Grid c:AdaptiveGrid.Full="True" ColumnDefinitions="176,*">
+                  <StackPanel VerticalAlignment="Center" Spacing="1">
+                    <StackPanel Orientation="Horizontal" Spacing="4">
+                      <TextBlock Classes="label" Text="{loc:T weigh.truck_type}" />
+                      <TextBlock Classes="label" Text="*" Foreground="{DynamicResource Danger}" IsVisible="{Binding TruckRequired}" />
+                      <TextBlock Classes="label error" Text="{loc:T common.required}" IsVisible="{Binding TruckInvalid}" />
+                    </StackPanel>
+                    <TextBlock Classes="caption" FontWeight="SemiBold" Text="{Binding TruckFeeText}" TextWrapping="Wrap" />
+                  </StackPanel>
+                  <!-- weighing fees by truck type are a paid feature: when locked the tiles are covered, nothing is required, one standard fee applies -->
+                  <Panel Grid.Column="1">
+                  <Border Classes="truckrow" Classes.invalid="{Binding TruckInvalid}">
+                    <ItemsControl ItemsSource="{Binding TruckOptions}">
+                      <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate><UniformGrid Rows="1" /></ItemsPanelTemplate>
+                      </ItemsControl.ItemsPanel>
+                      <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="vm:TruckOption">
+                          <Button Classes="truck" Classes.active="{Binding IsSelected}" Command="{Binding SelectCommand}" Margin="2,0" ToolTip.Tip="{Binding FullName}">
+                            <StackPanel Spacing="1" HorizontalAlignment="Center">
+                              <Image Height="26" Stretch="Uniform" IsVisible="{Binding HasImage}"
+                                     Source="{Binding Key, Converter={x:Static loc:TruckIconConverter.Instance}}" />
+                              <c:Icon Key="truck" Width="26" Height="26" HorizontalAlignment="Center" IsVisible="{Binding HasNoImage}" />
+                              <TextBlock Classes="truckname" Text="{Binding Name}" />
+                            </StackPanel>
+                          </Button>
+                        </DataTemplate>
+                      </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                  </Border>
+                  <c:LockOverlay Compact="True" IsLocked="{Binding TruckFeesLocked}" Command="{Binding License.OpenCommand}" CornerRadius="10" />
+                  </Panel>
+                </Grid>
+                <StackPanel c:AdaptiveGrid.Full="True">
+                  <TextBlock Classes="label" Text="{loc:T weigh.explanation}" />
+                  <TextBox Classes="multi" Text="{Binding Explanation, Mode=TwoWay}" />
+                </StackPanel>
+              </c:AdaptiveGrid>
+            </StackPanel>
+          </Border>
+
+          <!-- actions; the message (saved / refused) sits beside the buttons so it never pushes the form around -->
+          <Grid ColumnDefinitions="Auto,*">
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <Button Classes="primary" MinHeight="42" MinWidth="210" FontSize="15" Command="{Binding CaptureCommand}" IsVisible="{Binding IsScaleMode}">
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                  <c:Icon Key="bolt" Width="20" Height="20" />
+                  <TextBlock Text="{Binding CaptureText}" VerticalAlignment="Center" />
+                </StackPanel>
+              </Button>
+              <Button Classes="success" MinHeight="42" MinWidth="210" FontSize="15" Command="{Binding SaveManualCommand}" IsVisible="{Binding IsManual}">
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                  <c:Icon Key="save" Width="20" Height="20" />
+                  <TextBlock Text="{loc:T weigh.save_manual}" VerticalAlignment="Center" />
+                </StackPanel>
+              </Button>
+              <Button MinHeight="42" Command="{Binding ClearCommand}">
+                <StackPanel Orientation="Horizontal" Spacing="7">
+                  <c:Icon Key="refresh" Width="16" Height="16" />
+                  <TextBlock Text="{loc:T weigh.clear}" VerticalAlignment="Center" />
+                </StackPanel>
+              </Button>
+            </StackPanel>
+            <common:MessageBanner Grid.Column="1" DataContext="{Binding Message}" Margin="10,0,0,0" VerticalAlignment="Center" />
+          </Grid>
+        </StackPanel>
+
+        <!-- =================================================== SIDE: trucks inside, last result -->
+        <StackPanel Spacing="8">
+
+          <Border Classes="card" Padding="12,10">
+            <StackPanel Spacing="6">
+              <Grid ColumnDefinitions="*,Auto">
+                <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                  <c:Icon Key="truck" Width="18" Height="18" Foreground="{DynamicResource Brand}" />
+                  <TextBlock Classes="h3" Text="{loc:T weigh.inside}" />
+                </StackPanel>
+                <Button Grid.Column="1" Classes="ghost icon" ToolTip.Tip="{loc:T settings.rescan}" Command="{Binding RefreshCommand}">
+                  <c:Icon Key="refresh" Width="16" Height="16" />
+                </Button>
+              </Grid>
+
+              <TextBlock Classes="muted wrap" Text="{loc:T weigh.inside_empty}" IsVisible="{Binding IsInsideEmpty}" Margin="2,2" />
+              <!-- the list scrolls inside its own box; its height follows the window (see WeighingView.axaml.cs) -->
+              <ListBox x:Name="OpenList" Classes="list" MaxHeight="240" ItemsSource="{Binding OpenTickets}" SelectedItem="{Binding SelectedOpenTicket, Mode=TwoWay}" IsVisible="{Binding !IsInsideEmpty}">
+                <ListBox.ItemTemplate>
+                  <DataTemplate x:DataType="vi:TicketRow">
+                    <Grid ColumnDefinitions="*,Auto">
+                      <StackPanel>
+                        <TextBlock Text="{Binding Plate}" FontWeight="Bold" />
+                        <TextBlock Classes="caption" Text="{Binding Customer}" TextTrimming="CharacterEllipsis" />
+                      </StackPanel>
+                      <StackPanel Grid.Column="1" HorizontalAlignment="Right">
+                        <TextBlock Text="{Binding TicketNr}" FontWeight="SemiBold" HorizontalAlignment="Right" />
+                        <TextBlock Classes="caption" Text="{Binding Weight1Text}" HorizontalAlignment="Right" />
+                      </StackPanel>
+                    </Grid>
+                  </DataTemplate>
+                </ListBox.ItemTemplate>
+              </ListBox>
+
+              <Button Classes="danger" HorizontalAlignment="Stretch" Command="{Binding VoidSelectedCommand}">
+                <StackPanel Orientation="Horizontal" Spacing="7">
+                  <c:Icon Key="void" Width="16" Height="16" />
+                  <TextBlock Text="{loc:T weigh.void}" VerticalAlignment="Center" />
+                </StackPanel>
+              </Button>
+            </StackPanel>
+          </Border>
+
+          <Border Classes="card" Padding="12,10" IsVisible="{Binding HasResult}">
+            <StackPanel Spacing="4">
+              <StackPanel Orientation="Horizontal" Spacing="8">
+                <c:Icon Key="check" Width="18" Height="18" Foreground="{DynamicResource Green}" />
+                <TextBlock Classes="h3" Text="{loc:T weigh.last_result}" />
+              </StackPanel>
+              <TextBlock Classes="muted" Text="{Binding ResultTitle}" TextWrapping="Wrap" />
+              <StackPanel Orientation="Horizontal" Spacing="6">
+                <TextBlock Text="{Binding ResultNet}" FontFamily="{DynamicResource DigitFont}" FontWeight="Bold" FontSize="30" Foreground="{DynamicResource GreenInk}" />
+                <TextBlock Text="{loc:T weigh.unit_kg}" Classes="muted" VerticalAlignment="Bottom" Margin="0,0,0,5" />
+              </StackPanel>
+              <TextBlock Classes="caption wrap" Text="{Binding ResultDetail}" />
+              <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,4,0,0">
+                <Button Classes="primary" Command="{Binding PrintLastCommand}">
+                  <StackPanel Orientation="Horizontal" Spacing="7">
+                    <c:Icon Key="print" Width="16" Height="16" />
+                    <TextBlock Text="{loc:T weigh.print_receipt}" VerticalAlignment="Center" />
+                  </StackPanel>
+                </Button>
+                <Panel>
+                  <Button Command="{Binding SavePdfLastCommand}">
+                    <StackPanel Orientation="Horizontal" Spacing="7">
+                      <c:Icon Key="pdf" Width="16" Height="16" />
+                      <TextBlock Text="{loc:T weigh.save_pdf}" VerticalAlignment="Center" />
+                    </StackPanel>
+                  </Button>
+                  <c:LockOverlay Compact="True" IsLocked="{Binding License.IsLocked}" Command="{Binding License.OpenCommand}" CornerRadius="8" />
+                </Panel>
+              </StackPanel>
+            </StackPanel>
+          </Border>
+        </StackPanel>
+
+      </c:SplitPanel>
+    </Border>
+  </ScrollViewer>
+
+    <!-- success: shown over the page for a moment after a ticket is created or completed; it never takes a click -->
+    <Border Classes="successcard card" Classes.show="{Binding ShowSuccess}" IsHitTestVisible="False" HorizontalAlignment="Center" VerticalAlignment="Center"
+            Padding="22,18" BorderBrush="{DynamicResource Green}" BorderThickness="2" CornerRadius="16">
+      <StackPanel Orientation="Horizontal" Spacing="16">
+        <Border Width="58" Height="58" CornerRadius="999" Background="{DynamicResource Green}" BoxShadow="0 0 0 7 #330B6B3A" VerticalAlignment="Center">
+          <c:Icon Classes="successcheck" Key="check" Width="34" Height="34" Foreground="White" StrokeThickness="2.6" HorizontalAlignment="Center" VerticalAlignment="Center" />
+        </Border>
+        <StackPanel VerticalAlignment="Center" MaxWidth="380" Spacing="2">
+          <TextBlock Classes="h2" Text="{Binding SuccessTitle}" Foreground="{DynamicResource GreenInk}" TextWrapping="Wrap" />
+          <TextBlock Classes="muted wrap" Text="{Binding SuccessDetail}" />
+        </StackPanel>
+      </StackPanel>
+    </Border>
+  </Panel>
+</UserControl>

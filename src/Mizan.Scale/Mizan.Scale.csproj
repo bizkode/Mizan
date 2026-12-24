@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Scale = everything between the COM port and the weight number: raw Win32 serial, protocol parsing, stable-weight logic. -->
+  <PropertyGroup>
+    <RootNamespace>Mizan.Scale</RootNamespace>
+    <AssemblyName>Mizan.Scale</AssemblyName>
+    <!-- Win32Serial calls kernel32 directly (Windows only, exactly like the original program). -->
+    <NoWarn>$(NoWarn);CA1416</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- lets the self-check program test the line parsing and the DCB flags without a real COM port -->
+    <InternalsVisibleTo Include="Mizan.SelfCheck" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Mizan.Core\Mizan.Core.csproj" />
+  </ItemGroup>
+
+</Project>

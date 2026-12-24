@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    KeyGen = the seller's tool for making activation keys. It is NOT part of the installer and must never be given to a customer:
+    it works with the PRIVATE key. Run it on your own PC with: dotnet run (project tools/Mizan.KeyGen), then the word help
+  -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <RootNamespace>Mizan.KeyGen</RootNamespace>
+    <AssemblyName>Mizan.KeyGen</AssemblyName>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Mizan.KeyTool\Mizan.KeyTool.csproj" />
+  </ItemGroup>
+
+</Project>

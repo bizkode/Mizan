@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- A plain console program that checks the whole program except the Avalonia screens: scale protocol, business rules,
+       the real SQLite database (triggers, numbering, search), view-models, receipts and reports, and the translation table.
+       Run it from the repository folder:  dotnet run  (project tests/Mizan.SelfCheck, configuration Release). -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <RootNamespace>Mizan.SelfCheck</RootNamespace>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Mizan.Core\Mizan.Core.csproj" />
+    <ProjectReference Include="..\..\src\Mizan.Scale\Mizan.Scale.csproj" />
+    <ProjectReference Include="..\..\src\Mizan.Data\Mizan.Data.csproj" />
+    <ProjectReference Include="..\..\src\Mizan.ViewModels\Mizan.ViewModels.csproj" />
+    <!-- the seller's key maker (not part of the installer) is checked here too -->
+    <ProjectReference Include="..\..\tools\Mizan.KeyTool\Mizan.KeyTool.csproj" />
+  </ItemGroup>
+
+</Project>

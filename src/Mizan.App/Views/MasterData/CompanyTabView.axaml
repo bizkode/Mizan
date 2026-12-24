@@ -1,0 +1,83 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="using:Mizan.App.Controls"
+             xmlns:loc="using:Mizan.App.Infrastructure"
+             xmlns:common="using:Mizan.App.Views.Common"
+             xmlns:vm="using:Mizan.ViewModels.MasterData"
+             x:Class="Mizan.App.Views.MasterData.CompanyTabView"
+             x:DataType="vm:CompanyTabViewModel">
+  <!--
+    The company details and the logo printed on every receipt, and the first ticket number of a new installation.
+    Only the Super-Admin and the Agent may change them; an Admin sees them read-only.
+  -->
+  <StackPanel Spacing="14" MaxWidth="760" HorizontalAlignment="Left">
+
+    <Border Classes="card" Background="{DynamicResource InfoSoft}" IsVisible="{Binding IsReadOnly}">
+      <StackPanel Orientation="Horizontal" Spacing="10">
+        <c:Icon Key="lock" Width="18" Height="18" Foreground="{DynamicResource InfoInk}" VerticalAlignment="Center" />
+        <TextBlock Classes="wrap" Foreground="{DynamicResource InfoInk}" VerticalAlignment="Center" Text="{loc:T master.company_read_only}" />
+      </StackPanel>
+    </Border>
+
+    <Border Classes="card">
+      <StackPanel Spacing="8">
+        <StackPanel>
+          <TextBlock Classes="label" Text="{loc:T master.company_name}" />
+          <TextBox Text="{Binding CompanyName, Mode=TwoWay}" IsReadOnly="{Binding IsReadOnly}" />
+        </StackPanel>
+        <StackPanel>
+          <TextBlock Classes="label" Text="{loc:T master.company_location}" />
+          <TextBox Text="{Binding Location, Mode=TwoWay}" IsReadOnly="{Binding IsReadOnly}" />
+        </StackPanel>
+        <StackPanel>
+          <TextBlock Classes="label" Text="{loc:T master.company_phones}" />
+          <TextBox Text="{Binding Phones, Mode=TwoWay}" IsReadOnly="{Binding IsReadOnly}" />
+        </StackPanel>
+        <StackPanel MaxWidth="320" HorizontalAlignment="Left">
+          <TextBlock Classes="label" Text="{loc:T master.first_ticket}" />
+          <TextBox Text="{Binding FirstTicket, Mode=TwoWay}" IsEnabled="{Binding CanEditFirstTicket}" />
+          <TextBlock Classes="caption wrap" Margin="2,5,0,0" Text="{loc:T master.first_ticket_locked}" IsVisible="{Binding !CanEditFirstTicket}" />
+        </StackPanel>
+        <Button Classes="success" HorizontalAlignment="Left" Command="{Binding SaveCommand}" IsVisible="{Binding CanEdit}">
+          <StackPanel Orientation="Horizontal" Spacing="8">
+            <c:Icon Key="save" Width="18" Height="18" />
+            <TextBlock Text="{loc:T master.save}" VerticalAlignment="Center" />
+          </StackPanel>
+        </Button>
+      </StackPanel>
+    </Border>
+
+    <!-- the receipt logo: saved as soon as it is chosen or removed -->
+    <Border Classes="card">
+      <StackPanel Spacing="10">
+        <TextBlock Classes="label" Text="{loc:T master.company_logo}" />
+        <Border Background="White" BorderBrush="{DynamicResource Line}" BorderThickness="1" CornerRadius="10"
+                Padding="14" HorizontalAlignment="Left" MinWidth="280" MinHeight="96">
+          <Panel>
+            <Image Source="{Binding Logo, Converter={x:Static loc:BytesToBitmapConverter.Instance}}"
+                   MaxWidth="360" MaxHeight="140" Stretch="Uniform" IsVisible="{Binding HasLogo}" />
+            <TextBlock Classes="caption wrap" Foreground="#5F6B7A" VerticalAlignment="Center" MaxWidth="320"
+                       Text="{loc:T master.logo_none}" IsVisible="{Binding HasNoLogo}" />
+          </Panel>
+        </Border>
+        <TextBlock Classes="caption wrap" Text="{loc:T master.logo_hint}" />
+        <StackPanel Orientation="Horizontal" Spacing="8" IsVisible="{Binding CanEdit}">
+          <Button Command="{Binding ChooseLogoCommand}">
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <c:Icon Key="folder" Width="18" Height="18" />
+              <TextBlock Text="{loc:T master.logo_choose}" VerticalAlignment="Center" />
+            </StackPanel>
+          </Button>
+          <Button Command="{Binding RemoveLogoCommand}" IsVisible="{Binding HasLogo}">
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <c:Icon Key="close" Width="18" Height="18" />
+              <TextBlock Text="{loc:T master.logo_remove}" VerticalAlignment="Center" />
+            </StackPanel>
+          </Button>
+        </StackPanel>
+      </StackPanel>
+    </Border>
+
+    <common:MessageBanner DataContext="{Binding Message}" />
+  </StackPanel>
+</UserControl>

@@ -1,0 +1,51 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="using:Mizan.App.Controls"
+             xmlns:loc="using:Mizan.App.Infrastructure"
+             xmlns:common="using:Mizan.App.Views.Common"
+             xmlns:vm="using:Mizan.ViewModels.MasterData"
+             x:Class="Mizan.App.Views.MasterData.FeesTabView"
+             x:DataType="vm:FeesTabViewModel">
+  <!-- The weighing fee of every truck type. Fees are not printed on receipts; they appear in the reports and the exports. -->
+  <Border Classes="card" MaxWidth="760" HorizontalAlignment="Left">
+    <StackPanel Spacing="8">
+      <TextBlock Classes="h3" Text="{loc:T master.fees_title}" />
+      <TextBlock Classes="caption wrap" Text="{loc:T master.fees_hint}" />
+      <TextBlock Classes="caption wrap" FontWeight="SemiBold" Text="{loc:T master.fees_locked_hint}" IsVisible="{Binding PerTypeLocked}" />
+
+      <ItemsControl ItemsSource="{Binding Rows}">
+        <ItemsControl.ItemTemplate>
+          <DataTemplate x:DataType="vm:FeeRow">
+            <Grid ColumnDefinitions="124,*,150,Auto" Margin="0,3">
+              <!-- the pictures are dark on a transparent background: the tile stays light in the dark theme as well -->
+              <Border Width="112" Height="48" CornerRadius="9" Background="#FFFFFF" BorderBrush="{DynamicResource Line}" BorderThickness="1" HorizontalAlignment="Left">
+                <Panel>
+                  <Image Margin="6,4" Stretch="Uniform" IsVisible="{Binding HasImage}"
+                         Source="{Binding Key, Converter={x:Static loc:TruckIconConverter.Instance}}" />
+                  <c:Icon Key="truck" Width="28" Height="28" Foreground="#262E38" HorizontalAlignment="Center" VerticalAlignment="Center" IsVisible="{Binding HasNoImage}" />
+                </Panel>
+              </Border>
+              <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="4,0,8,0">
+                <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                <TextBlock Classes="caption wrap" Text="{loc:T master.fees_other_hint}" IsVisible="{Binding HasNoImage}" />
+              </StackPanel>
+              <TextBox Grid.Column="2" Text="{Binding Text, Mode=TwoWay}" VerticalAlignment="Center" HorizontalContentAlignment="Right"
+                       FontWeight="SemiBold" Classes.invalid="{Binding Invalid}" />
+              <TextBlock Grid.Column="3" Classes="muted" Text="ETB" VerticalAlignment="Center" Margin="8,0,0,0" />
+              <!-- the fee of a truck type is a paid feature (the standard fee of "other" is not) -->
+              <c:LockOverlay Grid.Column="2" Grid.ColumnSpan="2" Compact="True" IsLocked="{Binding IsLocked}" Command="{Binding OpenCommand}" CornerRadius="8" />
+            </Grid>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+
+      <common:MessageBanner DataContext="{Binding Message}" />
+      <Button Classes="success" HorizontalAlignment="Left" Command="{Binding SaveCommand}">
+        <StackPanel Orientation="Horizontal" Spacing="8">
+          <c:Icon Key="save" Width="18" Height="18" />
+          <TextBlock Text="{loc:T master.save}" VerticalAlignment="Center" />
+        </StackPanel>
+      </Button>
+    </StackPanel>
+  </Border>
+</UserControl>

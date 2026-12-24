@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- ViewModels = what each screen shows and does, with no Avalonia in it. Screens (Views) only bind to these classes. -->
+  <PropertyGroup>
+    <RootNamespace>Mizan.ViewModels</RootNamespace>
+    <AssemblyName>Mizan.ViewModels</AssemblyName>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Mizan.Core\Mizan.Core.csproj" />
+    <ProjectReference Include="..\Mizan.Scale\Mizan.Scale.csproj" />
+  </ItemGroup>
+
+</Project>

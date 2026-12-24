@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Data = the SQLite database. Implements the storage interfaces that Core defines. -->
+  <PropertyGroup>
+    <RootNamespace>Mizan.Data</RootNamespace>
+    <AssemblyName>Mizan.Data</AssemblyName>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- lets the self-check program build an old (version 1) database to prove the upgrade keeps the data -->
+    <InternalsVisibleTo Include="Mizan.SelfCheck" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Includes the native SQLite engine for win-x64, win-x86 and win-arm64, so nothing else has to be installed. -->
+    <PackageReference Include="Microsoft.Data.Sqlite" Version="10.0.15" />
+    <ProjectReference Include="..\Mizan.Core\Mizan.Core.csproj" />
+  </ItemGroup>
+
+</Project>

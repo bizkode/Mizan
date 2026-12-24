@@ -1,0 +1,190 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="Mizan.KeyGen.Ui.MainWindow"
+        Title="Mizan - Key maker"
+        Icon="avares://Mizan.KeyMaker/Assets/mizan_logo.ico"
+        Width="900" Height="760" MinWidth="780" MinHeight="640"
+        WindowStartupLocation="CenterScreen">
+
+  <Grid RowDefinitions="Auto,Auto,Auto,*" Margin="18">
+
+    <!-- ============================================================ title -->
+    <Grid Grid.Row="0" ColumnDefinitions="Auto,*" Margin="0,0,0,12">
+      <Image Grid.Column="0" Source="avares://Mizan.KeyMaker/Assets/mizan_logo.jpg" Height="44" Margin="0,0,14,0" />
+      <StackPanel Grid.Column="1" VerticalAlignment="Center">
+        <TextBlock Classes="h1" Text="Key maker" />
+        <TextBlock Classes="muted" Text="For the seller only. Never give this program, or the private key, to a customer." />
+      </StackPanel>
+    </Grid>
+
+    <!-- ============================================================ setup card -->
+    <Border Grid.Row="1" Classes="setup" Classes.ok="{Binding IsReady}" Margin="0,0,0,10">
+      <Grid RowDefinitions="Auto,Auto,Auto" RowSpacing="8">
+
+        <Grid Grid.Row="0" ColumnDefinitions="*,Auto" ColumnSpacing="12">
+          <StackPanel Grid.Column="0" Spacing="2">
+            <TextBlock Classes="headline" Text="{Binding SetupHeadline}" />
+            <TextBlock Classes="wrap" Text="{Binding SetupDetail}" />
+          </StackPanel>
+          <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+            <Button Classes="primary big" Content="Copy found keys" Command="{Binding UseFoundKeysCommand}" IsVisible="{Binding HasFoundKeys}" />
+            <Button Classes="primary big" Content="Set up now" Command="{Binding SetupNowCommand}" IsVisible="{Binding ShowSetupNow}" />
+            <Button Classes="primary big" Content="Fix program" Command="{Binding FixProgramCommand}" IsVisible="{Binding NeedsProgramFix}" />
+            <Button Classes="primary big" Content="Choose program folder" Command="{Binding ChooseProgramFolderCommand}" IsVisible="{Binding NeedsProgramChoice}" />
+          </StackPanel>
+        </Grid>
+
+        <Grid Grid.Row="1" ColumnDefinitions="90,*,Auto,Auto,Auto" ColumnSpacing="8">
+          <TextBlock Grid.Column="0" Classes="label" Text="Your keys" VerticalAlignment="Center" />
+          <TextBlock Grid.Column="1" Text="{Binding KeyFolder}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+          <Button Grid.Column="2" Content="Change" Command="{Binding ChooseKeyFolderCommand}" />
+          <Button Grid.Column="3" Content="Open folder" Command="{Binding OpenKeyFolderCommand}" />
+          <Button Grid.Column="4" Content="Back up keys" Command="{Binding BackupCommand}" />
+        </Grid>
+
+        <Grid Grid.Row="2" ColumnDefinitions="90,*,Auto,Auto" ColumnSpacing="8">
+          <TextBlock Grid.Column="0" Classes="label" Text="Program" VerticalAlignment="Center" />
+          <TextBlock Grid.Column="1" Text="{Binding ProgramFile}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+          <Button Grid.Column="2" Content="Change" Command="{Binding ChooseProgramFolderCommand}" />
+          <Button Grid.Column="3" Content="Check again" Command="{Binding RefreshCommand}" />
+        </Grid>
+
+      </Grid>
+    </Border>
+
+    <!-- ============================================================ what just happened -->
+    <Border Grid.Row="2" Classes="notice" Classes.error="{Binding NoticeIsError}" IsVisible="{Binding HasNotice}" Margin="0,0,0,10">
+      <TextBlock Classes="wrap" Text="{Binding Notice}" />
+    </Border>
+
+    <!-- ============================================================ the three jobs -->
+    <TabControl Grid.Row="3" SelectedIndex="{Binding TabIndex, Mode=TwoWay}">
+
+      <!-- ========================================================== Make key -->
+      <TabItem Header="Make key">
+        <ScrollViewer VerticalScrollBarVisibility="Auto">
+          <StackPanel Spacing="12" Margin="0,12,0,0">
+
+            <Border Classes="card" IsEnabled="{Binding CanMakeKeys}">
+              <StackPanel Spacing="12">
+
+                <StackPanel>
+                  <TextBlock Classes="label" Text="1. The customer's computer (machine code)" />
+                  <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                    <TextBox Grid.Column="0" Text="{Binding MachineText}" Watermark="XXXXX-XXXXX  (you can paste the customer's whole e-mail)" />
+                    <Button Grid.Column="1" Content="Paste" Command="{Binding PasteMachineCommand}" />
+                  </Grid>
+                  <TextBlock Text="{Binding MachineStatus}" Classes.good="{Binding MachineOk}" Classes.bad="{Binding MachineBad}" Margin="1,4,0,0" />
+                </StackPanel>
+
+                <StackPanel>
+                  <TextBlock Classes="label" Text="2. Plan" />
+                  <StackPanel Orientation="Horizontal">
+                    <RadioButton GroupName="plan" Content="Monthly" IsChecked="{Binding IsMonthly}" />
+                    <RadioButton GroupName="plan" Content="Annual" IsChecked="{Binding IsAnnual}" />
+                    <RadioButton GroupName="plan" Content="Lifetime" IsChecked="{Binding IsLifetime}" />
+                  </StackPanel>
+                  <StackPanel Orientation="Horizontal" Spacing="10" Margin="0,6,0,0" IsVisible="{Binding DaysVisible}">
+                    <TextBox Width="90" Text="{Binding DaysText}" Watermark="days" />
+                    <TextBlock Classes="muted" Text="{Binding DaysHint}" VerticalAlignment="Center" />
+                  </StackPanel>
+                  <TextBlock Classes="h2" Text="{Binding EndsPreview}" Margin="1,8,0,0" />
+                </StackPanel>
+
+                <StackPanel>
+                  <TextBlock Classes="label" Text="3. Customer (optional - only for your own list)" />
+                  <TextBox Text="{Binding Customer}" Watermark="Name, shop or phone number" />
+                </StackPanel>
+
+                <CheckBox Content="Copy the message for the customer as soon as the key is made" IsChecked="{Binding AutoCopy}" />
+
+                <Button Classes="primary big" Content="Make key" Command="{Binding MakeKeyCommand}" HorizontalAlignment="Left" />
+              </StackPanel>
+            </Border>
+
+            <Border Classes="card" IsVisible="{Binding HasResult}">
+              <StackPanel Spacing="8">
+                <TextBlock Classes="h2" Text="The key" />
+                <TextBlock Classes="muted wrap" Text="{Binding ResultSummary}" />
+                <TextBox Classes="multi mono" Text="{Binding ResultKey}" IsReadOnly="True" MinHeight="64" />
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                  <Button Classes="primary" Content="Copy message for the customer" Command="{Binding CopyMessageCommand}" />
+                  <Button Content="Copy key only" Command="{Binding CopyKeyCommand}" />
+                </StackPanel>
+              </StackPanel>
+            </Border>
+
+          </StackPanel>
+        </ScrollViewer>
+      </TabItem>
+
+      <!-- ========================================================== Keys sold -->
+      <TabItem Header="Keys sold">
+        <Grid RowDefinitions="Auto,*" Margin="0,12,0,0">
+          <Grid Grid.Row="0" ColumnDefinitions="*,Auto" ColumnSpacing="12" Margin="0,0,0,10">
+            <TextBox Grid.Column="0" Text="{Binding HistoryFilter}" Watermark="Search by customer, computer, plan, date..." />
+            <TextBlock Grid.Column="1" Classes="muted" Text="{Binding HistoryCount}" VerticalAlignment="Center" />
+          </Grid>
+
+          <TextBlock Grid.Row="1" Classes="muted wrap" IsVisible="{Binding NoHistory}"
+                     Text="No keys made yet. Every key you make is listed here, so you always know who has what and whose key is about to end." />
+
+          <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" IsVisible="{Binding HasHistory}">
+            <ItemsControl ItemsSource="{Binding Rows}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate>
+                  <Border Classes="row">
+                    <Grid ColumnDefinitions="*,Auto,Auto,Auto" ColumnSpacing="10">
+                      <StackPanel Grid.Column="0" Spacing="1">
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                          <TextBlock Text="{Binding Serial}" Classes="muted" />
+                          <TextBlock Text="{Binding Customer}" FontWeight="SemiBold" />
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                          <TextBlock Classes="muted mono" Text="{Binding Machine}" />
+                          <TextBlock Classes="muted" Text="{Binding Plan}" />
+                          <TextBlock Classes="muted" Text="made" />
+                          <TextBlock Classes="muted" Text="{Binding Date}" />
+                          <TextBlock Classes="muted" Text="ends" />
+                          <TextBlock Classes="muted" Text="{Binding Ends}" />
+                        </StackPanel>
+                      </StackPanel>
+                      <TextBlock Grid.Column="1" Text="{Binding Status}" Classes.ended="{Binding IsEnded}" VerticalAlignment="Center" FontWeight="SemiBold" />
+                      <Button Grid.Column="2" Content="Renew" Command="{Binding RenewCommand}" CommandParameter="{Binding}" />
+                      <Button Grid.Column="3" Content="Copy key" Command="{Binding CopyKeyCommand}" CommandParameter="{Binding}" />
+                    </Grid>
+                  </Border>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </ScrollViewer>
+        </Grid>
+      </TabItem>
+
+      <!-- ========================================================== Check a key -->
+      <TabItem Header="Check a key">
+        <ScrollViewer VerticalScrollBarVisibility="Auto">
+          <StackPanel Spacing="12" Margin="0,12,0,0">
+            <Border Classes="card">
+              <StackPanel Spacing="8">
+                <TextBlock Classes="label" Text="A customer says a key does not work? Paste it here (or the whole message) and see what it says." />
+                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                  <TextBox Grid.Column="0" Classes="multi mono" Text="{Binding CheckText}" MinHeight="84" Watermark="Paste the key" />
+                  <Button Grid.Column="1" Content="Paste" Command="{Binding PasteKeyCommand}" VerticalAlignment="Top" />
+                </Grid>
+              </StackPanel>
+            </Border>
+
+            <Border Classes="verdict" Classes.valid="{Binding CheckIsValid}" Classes.invalid="{Binding CheckIsInvalid}" IsVisible="{Binding HasCheck}">
+              <StackPanel Spacing="6">
+                <TextBlock Classes="headline" Text="{Binding CheckHeadline}" />
+                <TextBlock Classes="mono wrap" Text="{Binding CheckBody}" />
+              </StackPanel>
+            </Border>
+          </StackPanel>
+        </ScrollViewer>
+      </TabItem>
+
+    </TabControl>
+  </Grid>
+</Window>

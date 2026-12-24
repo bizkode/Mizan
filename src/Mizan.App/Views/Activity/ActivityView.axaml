@@ -1,0 +1,92 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="using:Mizan.App.Controls"
+             xmlns:loc="using:Mizan.App.Infrastructure"
+             xmlns:common="using:Mizan.App.Views.Common"
+             xmlns:vm="using:Mizan.ViewModels.Activity"
+             x:Class="Mizan.App.Views.Activity.ActivityView"
+             x:DataType="vm:ActivityViewModel">
+
+  <!-- What the administrators did, newest first (Super-Admin and Agent only). Nobody can change or delete a line. -->
+  <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+    <Border Padding="16,12" MaxWidth="1500" HorizontalAlignment="Stretch">
+      <StackPanel Spacing="10">
+
+        <!-- ===================== search ===================== -->
+        <Border Classes="card">
+          <StackPanel Spacing="8">
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <c:Icon Key="log" Width="18" Height="18" Foreground="{DynamicResource Brand}" />
+              <TextBlock Classes="h3" Text="{loc:T nav.activity}" />
+            </StackPanel>
+            <TextBlock Classes="caption wrap" Text="{loc:T activity.hint}" />
+
+            <c:AdaptiveGrid MinItemWidth="190" MaxColumns="3">
+              <StackPanel>
+                <TextBlock Classes="label" Text="{loc:T activity.search}" />
+                <TextBox Text="{Binding SearchText, Mode=TwoWay}" />
+              </StackPanel>
+              <StackPanel>
+                <TextBlock Classes="label" Text="{loc:T activity.from}" />
+                <CalendarDatePicker SelectedDate="{Binding DateFrom, Mode=TwoWay}" SelectedDateFormat="Custom" CustomDateFormatString="dd/MM/yyyy" Watermark="dd/MM/yyyy" />
+              </StackPanel>
+              <StackPanel>
+                <TextBlock Classes="label" Text="{loc:T activity.to}" />
+                <CalendarDatePicker SelectedDate="{Binding DateTo, Mode=TwoWay}" SelectedDateFormat="Custom" CustomDateFormatString="dd/MM/yyyy" Watermark="dd/MM/yyyy" />
+              </StackPanel>
+            </c:AdaptiveGrid>
+
+            <WrapPanel Orientation="Horizontal">
+              <Button Margin="0,0,8,4" Command="{Binding ClearCommand}" Content="{loc:T history.clear}" />
+              <Button Classes="ghost" Margin="0,0,4,4" Command="{Binding RangeCommand}" CommandParameter="today" Content="{loc:T history.today}" />
+              <Button Classes="ghost" Margin="0,0,4,4" Command="{Binding RangeCommand}" CommandParameter="week" Content="{loc:T history.week}" />
+              <Button Classes="ghost" Margin="0,0,4,4" Command="{Binding RangeCommand}" CommandParameter="month" Content="{loc:T history.month}" />
+              <Button Classes="ghost" Margin="0,0,4,4" Command="{Binding RangeCommand}" CommandParameter="all" Content="{loc:T history.all}" />
+            </WrapPanel>
+          </StackPanel>
+        </Border>
+
+        <!-- ===================== the log ===================== -->
+        <Border Classes="card" Padding="0,12,0,12">
+          <StackPanel Spacing="8">
+            <Grid ColumnDefinitions="*,Auto" Margin="14,0">
+              <TextBlock Classes="muted wrap" Text="{Binding ResultText}" VerticalAlignment="Center" />
+              <Button Grid.Column="1" Classes="ghost icon" ToolTip.Tip="{loc:T settings.rescan}" Command="{Binding RefreshCommand}">
+                <c:Icon Key="refresh" Width="16" Height="16" />
+              </Button>
+            </Grid>
+
+            <common:MessageBanner DataContext="{Binding Message}" Margin="14,0" />
+
+            <TextBlock Classes="muted wrap" Margin="14,4" Text="{loc:T activity.empty}" IsVisible="{Binding IsEmpty}" />
+
+            <DataGrid x:Name="LogGrid" ItemsSource="{Binding Rows}" IsVisible="{Binding !IsEmpty}"
+                      AutoGenerateColumns="False" CanUserSortColumns="False" IsReadOnly="True" MinHeight="220" MaxHeight="560"
+                      HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto">
+              <DataGrid.Columns>
+                <DataGridTextColumn Binding="{Binding WhenText}" Width="190" />
+                <DataGridTextColumn Binding="{Binding Who}" Width="220" />
+                <DataGridTextColumn Binding="{Binding RoleText}" Width="130" />
+                <DataGridTemplateColumn Width="*" MinWidth="420">
+                  <DataGridTemplateColumn.CellTemplate>
+                    <DataTemplate x:DataType="vm:ActivityRow">
+                      <TextBlock Text="{Binding What}" TextWrapping="Wrap" VerticalAlignment="Center" Margin="12,6" />
+                    </DataTemplate>
+                  </DataGridTemplateColumn.CellTemplate>
+                </DataGridTemplateColumn>
+              </DataGrid.Columns>
+            </DataGrid>
+
+            <Button Classes="primary" HorizontalAlignment="Center" Command="{Binding MoreCommand}" IsVisible="{Binding HasMore}">
+              <StackPanel Orientation="Horizontal" Spacing="8">
+                <c:Icon Key="download" Width="16" Height="16" />
+                <TextBlock Text="{loc:T activity.more}" VerticalAlignment="Center" />
+              </StackPanel>
+            </Button>
+          </StackPanel>
+        </Border>
+
+      </StackPanel>
+    </Border>
+  </ScrollViewer>
+</UserControl>

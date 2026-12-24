@@ -1,0 +1,14 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="using:Mizan.App.Controls"
+             xmlns:vi="using:Mizan.ViewModels.Infrastructure"
+             x:Class="Mizan.App.Views.Common.MessageBanner"
+             x:DataType="vi:LocalizedMessage">
+  <!-- Shows a LocalizedMessage (error / success / info). Use: <common:MessageBanner DataContext="{Binding Message}" /> -->
+  <Border Classes="banner" Classes.error="{Binding IsError}" Classes.success="{Binding IsSuccess}" IsVisible="{Binding IsVisible}">
+    <Grid ColumnDefinitions="Auto,*">
+      <c:Icon Key="{Binding IconKey}" Width="16" Height="16" Margin="0,1,8,0" VerticalAlignment="Top" />
+      <TextBlock Grid.Column="1" Text="{Binding Text}" />
+    </Grid>
+  </Border>
+</UserControl>

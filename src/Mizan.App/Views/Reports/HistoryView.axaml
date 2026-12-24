@@ -1,0 +1,291 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="using:Mizan.App.Controls"
+             xmlns:loc="using:Mizan.App.Infrastructure"
+             xmlns:common="using:Mizan.App.Views.Common"
+             xmlns:vm="using:Mizan.ViewModels.Reports"
+             xmlns:vi="using:Mizan.ViewModels.Infrastructure"
+             x:Class="Mizan.App.Views.Reports.HistoryView"
+             x:DataType="vm:HistoryViewModel">
+
+  <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+    <Border Padding="16,12" MaxWidth="1700" HorizontalAlignment="Stretch">
+      <StackPanel Spacing="10">
+
+        <!-- ===================== search ===================== -->
+        <Border Classes="card">
+          <StackPanel Spacing="8">
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <c:Icon Key="filter" Width="18" Height="18" Foreground="{DynamicResource Brand}" />
+              <TextBlock Classes="h3" Text="{loc:T history.filters}" />
+            </StackPanel>
+
+            <c:AdaptiveGrid MinItemWidth="150" MaxColumns="6">
+              <StackPanel>
+                <TextBlock Classes="label" Text="{loc:T history.ticket_nr}" />
+                <TextBox Text="{Binding TicketNrText, Mode=TwoWay}" />
+              </StackPanel>
+              <StackPanel>
+                <TextBlock Classes="label" Text="{loc:T history.plate}" />
+                <TextBox Text="{Binding Plate, Mode=TwoWay}" />
+              </StackPanel>
+              <StackPanel>
+                <TextBlock Classes="label" Text="{loc:T history.customer}" />
+                <AutoCompleteBox ItemsSource="{Binding CustomerNames}" Text="{Binding Customer, Mode=TwoWay}" FilterMode="Contains" MinimumPrefixLength="0" />
+              </StackPanel>
+              <StackPanel>
+                <TextBlock Classes="label" Text="{loc:T history.material}" />
+                <AutoCompleteBox ItemsSource="{Binding MaterialNames}" Text="{Binding Material, Mode=TwoWay}" FilterMode="Contains" MinimumPrefixLength="0" />
+              </StackPanel>
+              <StackPanel>
+                <TextBlock Classes="label" Text="{loc:T history.from}" />
+                <CalendarDatePicker SelectedDate="{Binding DateFrom, Mode=TwoWay}" SelectedDateFormat="Custom" CustomDateFormatString="dd/MM/yyyy" Watermark="dd/MM/yyyy" />
+              </StackPanel>
+              <StackPanel>
+                <TextBlock Classes="label" Text="{loc:T history.to}" />
+                <CalendarDatePicker SelectedDate="{Binding DateTo, Mode=TwoWay}" SelectedDateFormat="Custom" CustomDateFormatString="dd/MM/yyyy" Watermark="dd/MM/yyyy" />
+              </StackPanel>
+              <StackPanel c:AdaptiveGrid.Full="True">
+                <TextBlock Classes="label" Text="{loc:T history.status}" />
+                <WrapPanel Orientation="Horizontal">
+                  <CheckBox Margin="0,0,14,0" IsChecked="{Binding ShowOpen, Mode=TwoWay}" Content="{loc:T status.open}" />
+                  <CheckBox Margin="0,0,14,0" IsChecked="{Binding ShowCompleted, Mode=TwoWay}" Content="{loc:T status.completed}" />
+                  <CheckBox Margin="0,0,14,0" IsChecked="{Binding ShowVoided, Mode=TwoWay}" Content="{loc:T status.voided}" />
+                </WrapPanel>
+              </StackPanel>
+            </c:AdaptiveGrid>
+
+            <WrapPanel Orientation="Horizontal">
+              <Button Margin="0,0,8,4" Command="{Binding ClearCommand}" Content="{loc:T history.clear}" />
+              <Button Classes="ghost" Margin="0,0,4,4" Command="{Binding RangeCommand}" CommandParameter="today" Content="{loc:T history.today}" />
+              <Button Classes="ghost" Margin="0,0,4,4" Command="{Binding RangeCommand}" CommandParameter="week" Content="{loc:T history.week}" />
+              <Button Classes="ghost" Margin="0,0,4,4" Command="{Binding RangeCommand}" CommandParameter="month" Content="{loc:T history.month}" />
+              <Button Classes="ghost" Margin="0,0,4,4" Command="{Binding RangeCommand}" CommandParameter="all" Content="{loc:T history.all}" />
+            </WrapPanel>
+          </StackPanel>
+        </Border>
+
+        <!-- ===================== totals of what was found ===================== -->
+        <c:AdaptiveGrid MinItemWidth="125" MaxColumns="8" Spacing="8">
+          <Border Classes="kpi"><StackPanel><TextBlock Classes="caption" Text="{loc:T kpi.tickets}" /><TextBlock Classes="h2" Text="{Binding KpiTickets}" /></StackPanel></Border>
+          <Border Classes="kpi"><StackPanel><TextBlock Classes="caption" Text="{loc:T kpi.completed}" /><TextBlock Classes="h2" Text="{Binding KpiCompleted}" Foreground="{DynamicResource GreenInk}" /></StackPanel></Border>
+          <Border Classes="kpi"><StackPanel><TextBlock Classes="caption" Text="{loc:T kpi.open}" /><TextBlock Classes="h2" Text="{Binding KpiOpen}" Foreground="{DynamicResource GoldInk}" /></StackPanel></Border>
+          <Border Classes="kpi"><StackPanel><TextBlock Classes="caption" Text="{loc:T kpi.voided}" /><TextBlock Classes="h2" Text="{Binding KpiVoided}" Foreground="{DynamicResource DangerInk}" /></StackPanel></Border>
+          <Border Classes="kpi"><StackPanel><TextBlock Classes="caption" Text="{loc:T kpi.net_total}" /><TextBlock Classes="h2" Text="{Binding KpiNet}" /></StackPanel></Border>
+          <Border Classes="kpi"><StackPanel><TextBlock Classes="caption" Text="{loc:T kpi.inbound}" /><TextBlock Classes="h2" Text="{Binding KpiInbound}" /></StackPanel></Border>
+          <Border Classes="kpi"><StackPanel><TextBlock Classes="caption" Text="{loc:T kpi.outbound}" /><TextBlock Classes="h2" Text="{Binding KpiOutbound}" /></StackPanel></Border>
+          <Border Classes="kpi"><StackPanel><TextBlock Classes="caption" Text="{loc:T kpi.fees}" /><TextBlock Classes="h2" Text="{Binding KpiFees}" /></StackPanel></Border>
+        </c:AdaptiveGrid>
+
+        <!-- ===================== tickets + details ===================== -->
+        <c:SplitPanel SideWidth="360" Breakpoint="1100" Gap="10">
+
+          <Border Classes="card" Padding="0,12,0,0">
+            <StackPanel Spacing="8">
+              <Grid ColumnDefinitions="*,Auto" Margin="14,0,14,0">
+                <TextBlock Classes="muted wrap" Text="{Binding ResultText}" VerticalAlignment="Center" />
+              </Grid>
+
+              <!-- export: the search results only, or everything -->
+              <Border Classes="soft" Margin="14,0">
+                <c:AdaptiveGrid MinItemWidth="180" MaxColumns="3" Spacing="8">
+                  <StackPanel>
+                    <TextBlock Classes="label" Text="{loc:T export.scope}" />
+                    <ComboBox ItemsSource="{Binding ExportScopes}" SelectedItem="{Binding SelectedScope, Mode=TwoWay}">
+                      <ComboBox.ItemTemplate>
+                        <DataTemplate><TextBlock Text="{Binding Text}" /></DataTemplate>
+                      </ComboBox.ItemTemplate>
+                    </ComboBox>
+                  </StackPanel>
+                  <Panel VerticalAlignment="Bottom">
+                    <Button HorizontalAlignment="Stretch" Command="{Binding ExportCsvCommand}">
+                      <StackPanel Orientation="Horizontal" Spacing="8">
+                        <c:Icon Key="table" Width="18" Height="18" />
+                        <TextBlock Text="{loc:T export.csv}" VerticalAlignment="Center" />
+                      </StackPanel>
+                    </Button>
+                    <c:LockOverlay Compact="True" IsLocked="{Binding License.IsLocked}" Command="{Binding License.OpenCommand}" CornerRadius="8" />
+                  </Panel>
+                  <Panel VerticalAlignment="Bottom">
+                    <Button HorizontalAlignment="Stretch" Command="{Binding ExportPdfCommand}">
+                      <StackPanel Orientation="Horizontal" Spacing="8">
+                        <c:Icon Key="pdf" Width="18" Height="18" />
+                        <TextBlock Text="{loc:T export.pdf}" VerticalAlignment="Center" />
+                      </StackPanel>
+                    </Button>
+                    <c:LockOverlay Compact="True" IsLocked="{Binding License.IsLocked}" Command="{Binding License.OpenCommand}" CornerRadius="8" />
+                  </Panel>
+                </c:AdaptiveGrid>
+              </Border>
+
+              <!-- receipts in bulk: tick receipts in the list (or "select all" of the current search), then export one PDF or print them.
+                   A paid feature: under the padlock while the licence does not allow it. -->
+              <Panel Margin="14,0">
+                <Border Classes="soft">
+                  <StackPanel Spacing="6">
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                      <c:Icon Key="receipt" Width="18" Height="18" Foreground="{DynamicResource Brand}" />
+                      <TextBlock Classes="h3" Text="{loc:T history.batch_title}" />
+                    </StackPanel>
+                    <TextBlock Classes="caption wrap" Text="{loc:T history.batch_hint}" />
+                    <WrapPanel Orientation="Horizontal">
+                      <CheckBox Margin="0,0,14,4" VerticalAlignment="Center" IsChecked="{Binding AllChecked, Mode=TwoWay}" Content="{loc:T history.select_all}" />
+                      <TextBlock Classes="muted" Margin="0,0,14,4" VerticalAlignment="Center" Text="{Binding CheckedText}" />
+                      <Button Classes="primary" Margin="0,0,8,4" Command="{Binding ExportSelectedPdfCommand}">
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                          <c:Icon Key="pdf" Width="18" Height="18" />
+                          <TextBlock Text="{loc:T history.export_selected}" VerticalAlignment="Center" />
+                        </StackPanel>
+                      </Button>
+                      <Button Margin="0,0,8,4" Command="{Binding PrintSelectedCommand}">
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                          <c:Icon Key="print" Width="18" Height="18" />
+                          <TextBlock Text="{loc:T history.print_selected}" VerticalAlignment="Center" />
+                        </StackPanel>
+                      </Button>
+                      <Button Classes="ghost" Margin="0,0,0,4" Command="{Binding ClearCheckedCommand}" Content="{loc:T history.clear_selection}" />
+                    </WrapPanel>
+                  </StackPanel>
+                </Border>
+                <c:LockOverlay IsLocked="{Binding License.IsLocked}" Command="{Binding License.OpenCommand}" CornerRadius="10" />
+              </Panel>
+
+              <common:MessageBanner DataContext="{Binding Message}" Margin="14,0" />
+
+              <DataGrid x:Name="TicketGrid" ItemsSource="{Binding Tickets}" SelectedItem="{Binding Selected, Mode=TwoWay}"
+                        AutoGenerateColumns="False" CanUserSortColumns="False" MinHeight="220" MaxHeight="520"
+                        HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto">
+                <DataGrid.Columns>
+                  <!-- the receipt selection (hidden while the feature is locked; only completed tickets can be ticked) -->
+                  <DataGridTemplateColumn Width="48">
+                    <DataGridTemplateColumn.CellTemplate>
+                      <DataTemplate x:DataType="vi:TicketRow">
+                        <CheckBox HorizontalAlignment="Center" VerticalAlignment="Center" MinWidth="0" Margin="10,0,0,0"
+                                  IsChecked="{Binding IsChecked, Mode=TwoWay}" IsEnabled="{Binding CanCheck}" />
+                      </DataTemplate>
+                    </DataGridTemplateColumn.CellTemplate>
+                  </DataGridTemplateColumn>
+                  <DataGridTextColumn Binding="{Binding TicketNr}" Width="80" />
+                  <DataGridTemplateColumn Width="130">
+                    <DataGridTemplateColumn.CellTemplate>
+                      <DataTemplate x:DataType="vi:TicketRow">
+                        <Border Classes="chip" Classes.open="{Binding IsOpen}" Classes.done="{Binding IsCompleted}" Classes.void="{Binding IsVoided}"
+                                HorizontalAlignment="Left" VerticalAlignment="Center" Margin="10,0">
+                          <TextBlock Text="{Binding StatusText}" />
+                        </Border>
+                      </DataTemplate>
+                    </DataGridTemplateColumn.CellTemplate>
+                  </DataGridTemplateColumn>
+                  <DataGridTextColumn Binding="{Binding TypeText}" Width="100" />
+                  <DataGridTextColumn Binding="{Binding Plate}" Width="120" />
+                  <DataGridTextColumn Binding="{Binding TruckText}" Width="160" />
+                  <DataGridTextColumn Binding="{Binding Customer}" Width="180" />
+                  <DataGridTextColumn Binding="{Binding Material}" Width="150" />
+                  <DataGridTextColumn Binding="{Binding EnterText}" Width="170" />
+                  <DataGridTextColumn Binding="{Binding ExitText}" Width="170" />
+                  <DataGridTextColumn Binding="{Binding Weight1Text}" Width="100" />
+                  <DataGridTextColumn Binding="{Binding Weight2Text}" Width="100" />
+                  <DataGridTextColumn Binding="{Binding NetText}" Width="100" />
+                  <DataGridTextColumn Binding="{Binding ModeText}" Width="100" />
+                  <DataGridTextColumn Binding="{Binding Operator}" Width="150" />
+                  <!-- the detailed report (Super-Admin and Agent): both operators and both alibi numbers; the plain operator column is then hidden -->
+                  <DataGridTextColumn Binding="{Binding FirstOperator}" Width="150" IsVisible="False" />
+                  <DataGridTextColumn Binding="{Binding SecondOperator}" Width="150" IsVisible="False" />
+                  <DataGridTextColumn Binding="{Binding Alibi1}" Width="100" IsVisible="False" />
+                  <DataGridTextColumn Binding="{Binding Alibi2}" Width="100" IsVisible="False" />
+                </DataGrid.Columns>
+              </DataGrid>
+            </StackPanel>
+          </Border>
+
+          <!-- ===================== details of the selected ticket ===================== -->
+          <StackPanel Spacing="10">
+            <Border Classes="card">
+              <StackPanel Spacing="8">
+                <TextBlock Classes="muted wrap" Text="{loc:T history.select_hint}" IsVisible="{Binding !HasSelection}" />
+                <StackPanel Spacing="8" IsVisible="{Binding HasSelection}">
+                  <TextBlock Classes="h3" Text="{Binding DetailTitle}" />
+                  <ItemsControl ItemsSource="{Binding DetailLines}">
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate>
+                        <Grid ColumnDefinitions="140,*" Margin="0,2">
+                          <TextBlock Classes="caption" Text="{Binding Key}" VerticalAlignment="Top" />
+                          <TextBlock Grid.Column="1" Text="{Binding Value}" TextWrapping="Wrap" />
+                        </Grid>
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                  <Rectangle Classes="divider" />
+                  <WrapPanel Orientation="Horizontal">
+                    <Button Classes="primary" Margin="0,0,8,4" Command="{Binding PrintCommand}">
+                      <StackPanel Orientation="Horizontal" Spacing="8">
+                        <c:Icon Key="print" Width="18" Height="18" />
+                        <TextBlock Text="{loc:T history.print}" VerticalAlignment="Center" />
+                      </StackPanel>
+                    </Button>
+                    <Panel Margin="0,0,8,4">
+                      <Button Command="{Binding SaveReceiptPdfCommand}">
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                          <c:Icon Key="pdf" Width="18" Height="18" />
+                          <TextBlock Text="{loc:T history.receipt_pdf}" VerticalAlignment="Center" />
+                        </StackPanel>
+                      </Button>
+                      <c:LockOverlay Compact="True" IsLocked="{Binding License.IsLocked}" Command="{Binding License.OpenCommand}" CornerRadius="8" />
+                    </Panel>
+                    <Button Classes="danger" Margin="0,0,0,4" Command="{Binding VoidCommand}">
+                      <StackPanel Orientation="Horizontal" Spacing="8">
+                        <c:Icon Key="void" Width="18" Height="18" />
+                        <TextBlock Text="{loc:T history.void}" VerticalAlignment="Center" />
+                      </StackPanel>
+                    </Button>
+                  </WrapPanel>
+                </StackPanel>
+              </StackPanel>
+            </Border>
+
+            <Border Classes="card" IsVisible="{Binding CanEdit}">
+              <StackPanel Spacing="8">
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                  <c:Icon Key="edit" Width="18" Height="18" Foreground="{DynamicResource Brand}" />
+                  <TextBlock Classes="h3" Text="{loc:T history.edit_title}" />
+                </StackPanel>
+                <TextBlock Classes="caption wrap" Text="{loc:T history.edit_hint}" />
+                <StackPanel>
+                  <TextBlock Classes="label" Text="{loc:T weigh.trailer}" />
+                  <TextBox Text="{Binding EditTrailer, Mode=TwoWay}" />
+                </StackPanel>
+                <StackPanel>
+                  <TextBlock Classes="label" Text="{loc:T weigh.customer}" />
+                  <AutoCompleteBox ItemsSource="{Binding CustomerNames}" Text="{Binding EditCustomer, Mode=TwoWay}" FilterMode="Contains" MinimumPrefixLength="0" />
+                </StackPanel>
+                <StackPanel>
+                  <TextBlock Classes="label" Text="{loc:T weigh.material}" />
+                  <AutoCompleteBox ItemsSource="{Binding MaterialNames}" Text="{Binding EditMaterial, Mode=TwoWay}" FilterMode="Contains" MinimumPrefixLength="0" />
+                </StackPanel>
+                <StackPanel>
+                  <TextBlock Classes="label" Text="{loc:T weigh.from}" />
+                  <AutoCompleteBox ItemsSource="{Binding LocationNames}" Text="{Binding EditFrom, Mode=TwoWay}" FilterMode="Contains" MinimumPrefixLength="0" />
+                </StackPanel>
+                <StackPanel>
+                  <TextBlock Classes="label" Text="{loc:T weigh.to}" />
+                  <AutoCompleteBox ItemsSource="{Binding LocationNames}" Text="{Binding EditTo, Mode=TwoWay}" FilterMode="Contains" MinimumPrefixLength="0" />
+                </StackPanel>
+                <StackPanel>
+                  <TextBlock Classes="label" Text="{loc:T weigh.explanation}" />
+                  <TextBox Classes="multi" Text="{Binding EditExplanation, Mode=TwoWay}" />
+                </StackPanel>
+                <Button Classes="success" HorizontalAlignment="Stretch" Command="{Binding SaveEditCommand}">
+                  <StackPanel Orientation="Horizontal" Spacing="8">
+                    <c:Icon Key="save" Width="18" Height="18" />
+                    <TextBlock Text="{loc:T history.save_changes}" VerticalAlignment="Center" />
+                  </StackPanel>
+                </Button>
+              </StackPanel>
+            </Border>
+          </StackPanel>
+
+        </c:SplitPanel>
+      </StackPanel>
+    </Border>
+  </ScrollViewer>
+</UserControl>

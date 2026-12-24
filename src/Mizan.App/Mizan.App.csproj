@@ -1,0 +1,46 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The Windows program: Avalonia screens (Views) that bind to the ViewModels, plus the pieces only Windows can do
+       (printing, file dialogs, opening files). All rules live in the other projects; nothing in here decides anything. -->
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <AssemblyName>Mizan</AssemblyName>
+    <RootNamespace>Mizan.App</RootNamespace>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>Assets\mizan_logo.ico</ApplicationIcon>
+    <!-- Bindings are looked up by name at run time. The self-check program verifies every binding against the view-models. -->
+    <AvaloniaUseCompiledBindingsByDefault>false</AvaloniaUseCompiledBindingsByDefault>
+    <BuiltInComInteropSupport>false</BuiltInComInteropSupport>
+    <NoWarn>$(NoWarn);CA1416</NoWarn>
+    <!-- The screens need real culture data so the date picker shows Amharic month and day names; the logic projects stay culture-neutral. -->
+    <InvariantGlobalization>false</InvariantGlobalization>
+    <!-- Start-up and speed: the runtime's profile-guided tiering adds instrumentation work while the screens warm up and gives nothing back
+         in a short-lived desktop program; quick JIT keeps the first screen fast. -->
+    <TieredPGO>false</TieredPGO>
+    <TieredCompilation>true</TieredCompilation>
+    <!-- One small heap, one user: collections need no extra background thread, and a collection never competes with the screen for a core. -->
+    <ConcurrentGarbageCollection>false</ConcurrentGarbageCollection>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Avalonia" Version="11.3.23" />
+    <PackageReference Include="Avalonia.Desktop" Version="11.3.23" />
+    <PackageReference Include="Avalonia.Themes.Fluent" Version="11.3.23" />
+    <PackageReference Include="Avalonia.Controls.DataGrid" Version="11.3.13" />
+    <!-- GDI+ printing of the receipt on the Windows printer -->
+    <PackageReference Include="System.Drawing.Common" Version="10.0.15" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Mizan.Core\Mizan.Core.csproj" />
+    <ProjectReference Include="..\Mizan.Scale\Mizan.Scale.csproj" />
+    <ProjectReference Include="..\Mizan.Data\Mizan.Data.csproj" />
+    <ProjectReference Include="..\Mizan.ViewModels\Mizan.ViewModels.csproj" />
+  </ItemGroup>
+
+  <!-- Fonts and the logo are compiled into the program (avares://Mizan/Assets/...), so they can never go missing. -->
+  <ItemGroup>
+    <AvaloniaResource Include="Assets\**" />
+  </ItemGroup>
+
+</Project>

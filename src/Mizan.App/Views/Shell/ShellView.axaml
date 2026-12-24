@@ -1,0 +1,162 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="using:Mizan.App.Controls"
+             xmlns:loc="using:Mizan.App.Infrastructure"
+             xmlns:vm="using:Mizan.ViewModels.Shell"
+             xmlns:vw="using:Mizan.ViewModels.Weighing"
+             xmlns:vr="using:Mizan.ViewModels.Reports"
+             xmlns:vmd="using:Mizan.ViewModels.MasterData"
+             xmlns:vs="using:Mizan.ViewModels.Settings"
+             xmlns:va="using:Mizan.ViewModels.Activity"
+             xmlns:weighing="using:Mizan.App.Views.Weighing"
+             xmlns:reports="using:Mizan.App.Views.Reports"
+             xmlns:master="using:Mizan.App.Views.MasterData"
+             xmlns:settings="using:Mizan.App.Views.Settings"
+             xmlns:activity="using:Mizan.App.Views.Activity"
+             xmlns:shell="using:Mizan.App.Views.Shell"
+             xmlns:licensing="using:Mizan.App.Views.Licensing"
+             x:Class="Mizan.App.Views.Shell.ShellView"
+             x:DataType="vm:ShellViewModel">
+
+  <UserControl.Styles>
+    <Style Selector="Border#NavRail"><Setter Property="Width" Value="216" /></Style>
+    <!-- small window: the navigation shows icons only, the header drops its long texts -->
+    <Style Selector="UserControl.compact Border#NavRail"><Setter Property="Width" Value="68" /></Style>
+    <Style Selector="UserControl.compact .navtext" x:SetterTargetType="Control"><Setter Property="IsVisible" Value="False" /></Style>
+    <Style Selector="UserControl.compact .wideonly" x:SetterTargetType="Control"><Setter Property="IsVisible" Value="False" /></Style>
+  </UserControl.Styles>
+
+  <!-- Each page is shown by the view that matches its view-model. -->
+  <UserControl.DataTemplates>
+    <DataTemplate DataType="vw:WeighingViewModel"><weighing:WeighingView /></DataTemplate>
+    <DataTemplate DataType="vr:HistoryViewModel"><reports:HistoryView /></DataTemplate>
+    <DataTemplate DataType="vmd:MasterDataViewModel"><master:MasterDataView /></DataTemplate>
+    <DataTemplate DataType="vs:SettingsViewModel"><settings:SettingsView /></DataTemplate>
+    <DataTemplate DataType="va:ActivityViewModel"><activity:ActivityView /></DataTemplate>
+  </UserControl.DataTemplates>
+
+  <Panel>
+    <Grid ColumnDefinitions="Auto,*">
+
+      <!-- ================= navigation rail (dark in both themes) ================= -->
+      <Border x:Name="NavRail" Background="{DynamicResource Nav}">
+        <Grid RowDefinitions="Auto,*,Auto">
+          <StackPanel Orientation="Horizontal" Spacing="10" Margin="14,14,12,10">
+            <Image Source="avares://Mizan/Assets/mizan_mark.png" Width="38" Height="38" VerticalAlignment="Center" />
+            <StackPanel VerticalAlignment="Center" Classes="navtext">
+              <TextBlock Text="{loc:T app.title}" Foreground="White" FontWeight="Bold" FontSize="14" TextWrapping="Wrap" MaxWidth="140" />
+            </StackPanel>
+          </StackPanel>
+
+          <ListBox Grid.Row="1" Classes="nav" Margin="10,4" ItemsSource="{Binding NavItems}" SelectedItem="{Binding SelectedNav, Mode=TwoWay}">
+            <ListBox.ItemTemplate>
+              <DataTemplate x:DataType="vm:NavItem">
+                <StackPanel Orientation="Horizontal" Spacing="12" ToolTip.Tip="{Binding Title}">
+                  <c:Icon Key="{Binding IconKey}" Width="20" Height="20" VerticalAlignment="Center" />
+                  <TextBlock Classes="navtext" Text="{Binding Title}" VerticalAlignment="Center" FontWeight="SemiBold" />
+                </StackPanel>
+              </DataTemplate>
+            </ListBox.ItemTemplate>
+          </ListBox>
+
+          <StackPanel Grid.Row="2" Margin="14,8,12,12" Spacing="4" Classes="navtext">
+            <Rectangle Classes="divider" Fill="{DynamicResource NavLine}" Margin="0,0,0,8" />
+            <TextBlock Text="{loc:T app.developed_by}" Foreground="{DynamicResource NavInkMuted}" FontSize="12" TextWrapping="Wrap" />
+          </StackPanel>
+        </Grid>
+      </Border>
+
+      <!-- ================= header + page ================= -->
+      <Grid Grid.Column="1" RowDefinitions="Auto,*">
+
+        <Border Background="{DynamicResource Surface}" BorderBrush="{DynamicResource LineSoft}" BorderThickness="0,0,0,1" Padding="16,0" MinHeight="52">
+          <Grid ColumnDefinitions="*,Auto">
+            <StackPanel VerticalAlignment="Center" Spacing="1">
+              <TextBlock Classes="h2" Text="{Binding SelectedNav.Title}" />
+              <TextBlock Classes="caption wideonly" Text="{Binding DateText}" />
+            </StackPanel>
+
+            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center" Margin="12,6,0,6">
+              <TextBlock Text="{Binding ClockText}" FontSize="16" FontWeight="Bold" VerticalAlignment="Center" Margin="0,0,6,0" />
+
+              <!-- scale connection (traffic light) -->
+              <Border Classes="chip" VerticalAlignment="Center" ToolTip.Tip="{Binding Live.PortDetail}">
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                  <Ellipse Width="10" Height="10" VerticalAlignment="Center" Fill="{Binding Live.LinkTone, Converter={x:Static loc:ToneBrushConverter.Instance}}" />
+                  <TextBlock Classes="wideonly" Text="{Binding Live.LinkText}" MaxWidth="260" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                </StackPanel>
+              </Border>
+
+              <!-- licence: licensed / locked (never shown while the free trial runs). A click opens the activation window. -->
+              <Button Classes="licchip" Classes.licensed="{Binding License.IsLicensed}" Classes.locked="{Binding License.IsLocked}"
+                      IsVisible="{Binding License.ShowStatusChip}"
+                      ToolTip.Tip="{loc:T license.chip_tooltip}" Command="{Binding License.OpenCommand}">
+                <StackPanel Orientation="Horizontal" Spacing="7">
+                  <c:Icon Key="{Binding License.StatusIconKey}" Width="16" Height="16" VerticalAlignment="Center" />
+                  <TextBlock Classes="wideonly" Text="{Binding License.StatusText}" MaxWidth="230" TextTrimming="CharacterEllipsis" FontSize="12" VerticalAlignment="Center" />
+                </StackPanel>
+              </Button>
+
+              <Button Classes="ghost" ToolTip.Tip="{loc:T header.switch_language}" Command="{Binding ToggleLanguageCommand}">
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                  <c:Icon Key="globe" Width="16" Height="16" />
+                  <TextBlock Text="{Binding LanguageButtonText}" VerticalAlignment="Center" />
+                </StackPanel>
+              </Button>
+
+              <Button Classes="ghost icon" ToolTip.Tip="{loc:T header.switch_theme}" Command="{Binding ToggleThemeCommand}">
+                <Panel>
+                  <c:Icon Key="moon" Width="18" Height="18" IsVisible="{Binding !IsDark}" />
+                  <c:Icon Key="sun" Width="18" Height="18" IsVisible="{Binding IsDark}" />
+                </Panel>
+              </Button>
+
+              <Border Classes="soft" Padding="10,4" CornerRadius="999" VerticalAlignment="Center">
+                <StackPanel Orientation="Horizontal" Spacing="10">
+                  <c:Icon Key="user" Width="18" Height="18" VerticalAlignment="Center" />
+                  <StackPanel Classes="wideonly" VerticalAlignment="Center">
+                    <TextBlock Text="{Binding UserName}" FontWeight="SemiBold" FontSize="13" />
+                    <TextBlock Classes="caption" Text="{Binding RoleText}" />
+                  </StackPanel>
+                </StackPanel>
+              </Border>
+
+              <Button Classes="ghost icon" ToolTip.Tip="{loc:T header.change_password}" Command="{Binding ShowPasswordCommand}">
+                <c:Icon Key="key" Width="18" Height="18" />
+              </Button>
+              <Button Classes="ghost icon" ToolTip.Tip="{loc:T header.sign_out}" Command="{Binding SignOutCommand}">
+                <c:Icon Key="logout" Width="18" Height="18" />
+              </Button>
+            </StackPanel>
+          </Grid>
+        </Border>
+
+        <TransitioningContentControl Grid.Row="1" Content="{Binding CurrentPage}">
+          <TransitioningContentControl.PageTransition>
+            <CrossFade Duration="0:0:0.15" />
+          </TransitioningContentControl.PageTransition>
+        </TransitioningContentControl>
+      </Grid>
+    </Grid>
+
+    <!-- ================= change password (over everything) ================= -->
+    <Border Background="#A0000000" IsVisible="{Binding IsPasswordOpen}">
+      <Border Classes="card" Width="400" Padding="18" HorizontalAlignment="Center" VerticalAlignment="Center">
+        <StackPanel Spacing="12">
+          <Grid ColumnDefinitions="*,Auto">
+            <TextBlock Classes="h2" Text="{loc:T password.title}" VerticalAlignment="Center" />
+            <Button Grid.Column="1" Classes="ghost icon" ToolTip.Tip="{loc:T common.close}" Command="{Binding ClosePasswordCommand}">
+              <c:Icon Key="close" Width="18" Height="18" />
+            </Button>
+          </Grid>
+          <shell:ChangePasswordPanel DataContext="{Binding Password}" />
+        </StackPanel>
+      </Border>
+    </Border>
+
+    <!-- ================= activation window (over everything) ================= -->
+    <Border Background="#A0000000" IsVisible="{Binding License.IsActivationOpen}">
+      <licensing:ActivationPanel DataContext="{Binding License}" />
+    </Border>
+  </Panel>
+</UserControl>

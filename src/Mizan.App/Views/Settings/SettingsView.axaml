@@ -1,0 +1,340 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="using:Mizan.App.Controls"
+             xmlns:loc="using:Mizan.App.Infrastructure"
+             xmlns:common="using:Mizan.App.Views.Common"
+             xmlns:vm="using:Mizan.ViewModels.Settings"
+             x:Class="Mizan.App.Views.Settings.SettingsView"
+             x:DataType="vm:SettingsViewModel">
+
+  <!-- There is no Save button: every change is saved and applied the moment it is made (see SettingsViewModel).
+       Two columns on a wide window, so the whole screen is visible without scrolling. -->
+  <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+    <Border Padding="14,10" MaxWidth="1500" HorizontalAlignment="Stretch">
+      <StackPanel Spacing="8">
+
+        <!-- top line: what happens to a change (or, right after a change, the result), and two helper buttons -->
+        <Grid ColumnDefinitions="*,Auto">
+          <Panel VerticalAlignment="Center">
+            <StackPanel Orientation="Horizontal" Spacing="8" IsVisible="{Binding !Message.IsVisible}">
+              <c:Icon Key="check" Width="16" Height="16" Foreground="{DynamicResource Green}" VerticalAlignment="Top" Margin="0,1,0,0" />
+              <TextBlock Classes="caption wrap" Text="{loc:T settings.apply_hint}" MaxWidth="760" />
+            </StackPanel>
+            <common:MessageBanner DataContext="{Binding Message}" HorizontalAlignment="Left" />
+          </Panel>
+          <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" Margin="12,0,0,0">
+            <Panel>
+              <Button Command="{Binding RescanCommand}">
+                <StackPanel Orientation="Horizontal" Spacing="7">
+                  <c:Icon Key="refresh" Width="16" Height="16" />
+                  <TextBlock Text="{loc:T settings.rescan}" VerticalAlignment="Center" />
+                </StackPanel>
+              </Button>
+              <c:LockOverlay Compact="True" IsLocked="{Binding License.IsLocked}" Command="{Binding License.OpenCommand}" CornerRadius="8" />
+            </Panel>
+            <Panel>
+              <Button Command="{Binding DefaultsCommand}">
+                <StackPanel Orientation="Horizontal" Spacing="7">
+                  <c:Icon Key="plug" Width="16" Height="16" />
+                  <TextBlock Text="{loc:T settings.defaults}" VerticalAlignment="Center" />
+                </StackPanel>
+              </Button>
+              <c:LockOverlay Compact="True" IsLocked="{Binding License.IsLocked}" Command="{Binding License.OpenCommand}" CornerRadius="8" />
+            </Panel>
+          </StackPanel>
+        </Grid>
+
+        <c:SplitPanel SideWidth="400" Breakpoint="900" Gap="12">
+
+          <!-- =================================================== left: the cable and how the weight is read -->
+          <StackPanel Spacing="8">
+
+            <Panel>
+              <Border Classes="card" Padding="12,10">
+                <StackPanel Spacing="8">
+                  <StackPanel Orientation="Horizontal" Spacing="8">
+                    <c:Icon Key="plug" Width="18" Height="18" Foreground="{DynamicResource Brand}" />
+                    <TextBlock Classes="h3" Text="{loc:T settings.section_serial}" />
+                  </StackPanel>
+                  <c:AdaptiveGrid MinItemWidth="180" MaxColumns="3">
+                    <StackPanel>
+                      <TextBlock Classes="label" Text="{loc:T settings.port}" />
+                      <ComboBox ItemsSource="{Binding Ports}" SelectedItem="{Binding SelectedPort, Mode=TwoWay}">
+                        <ComboBox.ItemTemplate>
+                          <DataTemplate><TextBlock Text="{Binding Text}" /></DataTemplate>
+                        </ComboBox.ItemTemplate>
+                      </ComboBox>
+                    </StackPanel>
+                    <StackPanel>
+                      <TextBlock Classes="label" Text="{loc:T settings.baud}" />
+                      <Grid ColumnDefinitions="*,104">
+                        <TextBox Text="{Binding BaudText, Mode=TwoWay}" />
+                        <ComboBox x:Name="BaudPresets" Grid.Column="1" Margin="6,0,0,0" ItemsSource="{Binding BaudRates}" PlaceholderText="{loc:T settings.baud_common}" SelectionChanged="OnBaudPreset" />
+                      </Grid>
+                    </StackPanel>
+                    <StackPanel>
+                      <TextBlock Classes="label" Text="{loc:T settings.databits}" />
+                      <ComboBox ItemsSource="{Binding DataBitChoices}" SelectedItem="{Binding DataBits, Mode=TwoWay}" />
+                    </StackPanel>
+                    <StackPanel>
+                      <TextBlock Classes="label" Text="{loc:T settings.parity}" />
+                      <ComboBox ItemsSource="{Binding ParityChoices}" SelectedItem="{Binding Parity, Mode=TwoWay}">
+                        <ComboBox.ItemTemplate>
+                          <DataTemplate><TextBlock Text="{Binding Text}" /></DataTemplate>
+                        </ComboBox.ItemTemplate>
+                      </ComboBox>
+                    </StackPanel>
+                    <StackPanel>
+                      <TextBlock Classes="label" Text="{loc:T settings.stopbits}" />
+                      <ComboBox ItemsSource="{Binding StopBitChoices}" SelectedItem="{Binding StopBits, Mode=TwoWay}">
+                        <ComboBox.ItemTemplate>
+                          <DataTemplate><TextBlock Text="{Binding Text}" /></DataTemplate>
+                        </ComboBox.ItemTemplate>
+                      </ComboBox>
+                    </StackPanel>
+                    <StackPanel>
+                      <TextBlock Classes="label" Text="{loc:T settings.flow}" />
+                      <ComboBox ItemsSource="{Binding FlowChoices}" SelectedItem="{Binding Flow, Mode=TwoWay}">
+                        <ComboBox.ItemTemplate>
+                          <DataTemplate><TextBlock Text="{Binding Text}" /></DataTemplate>
+                        </ComboBox.ItemTemplate>
+                      </ComboBox>
+                    </StackPanel>
+                    <StackPanel>
+                      <TextBlock Classes="label" Text="{loc:T settings.lines}" />
+                      <ComboBox ItemsSource="{Binding LineChoices}" SelectedItem="{Binding Lines, Mode=TwoWay}">
+                        <ComboBox.ItemTemplate>
+                          <DataTemplate><TextBlock Text="{Binding Text}" /></DataTemplate>
+                        </ComboBox.ItemTemplate>
+                      </ComboBox>
+                    </StackPanel>
+                  </c:AdaptiveGrid>
+                  <TextBlock Classes="caption wrap" Text="{loc:T settings.lines_hint}" />
+                </StackPanel>
+              </Border>
+              <c:LockOverlay IsLocked="{Binding License.IsLocked}" Command="{Binding License.OpenCommand}" CornerRadius="12" />
+            </Panel>
+
+            <Panel>
+              <Border Classes="card" Padding="12,10">
+                <StackPanel Spacing="8">
+                  <StackPanel Orientation="Horizontal" Spacing="8">
+                    <c:Icon Key="scale" Width="18" Height="18" Foreground="{DynamicResource Brand}" />
+                    <TextBlock Classes="h3" Text="{loc:T settings.section_reading}" />
+                  </StackPanel>
+                  <c:AdaptiveGrid MinItemWidth="180" MaxColumns="3">
+                    <StackPanel>
+                      <TextBlock Classes="label" Text="{loc:T settings.samples}" />
+                      <TextBox Text="{Binding StableSamples, Mode=TwoWay}" />
+                    </StackPanel>
+                    <StackPanel>
+                      <TextBlock Classes="label" Text="{loc:T settings.hold}" />
+                      <TextBox Text="{Binding HoldSeconds, Mode=TwoWay}" />
+                    </StackPanel>
+                    <StackPanel>
+                      <TextBlock Classes="label" Text="{loc:T settings.signal}" />
+                      <TextBox Text="{Binding SignalSeconds, Mode=TwoWay}" />
+                    </StackPanel>
+                    <StackPanel>
+                      <TextBlock Classes="label" Text="{loc:T settings.tolerance}" />
+                      <TextBox Text="{Binding Tolerance, Mode=TwoWay}" />
+                    </StackPanel>
+                    <StackPanel>
+                      <TextBlock Classes="label" Text="{loc:T settings.debounce}" />
+                      <TextBox Text="{Binding Debounce, Mode=TwoWay}" />
+                    </StackPanel>
+                    <StackPanel VerticalAlignment="Bottom">
+                      <CheckBox IsChecked="{Binding PrintKeyCaptures, Mode=TwoWay}" Content="{loc:T settings.printkey}" />
+                    </StackPanel>
+                  </c:AdaptiveGrid>
+                </StackPanel>
+              </Border>
+              <c:LockOverlay IsLocked="{Binding License.IsLocked}" Command="{Binding License.OpenCommand}" CornerRadius="12" />
+            </Panel>
+          </StackPanel>
+
+          <!-- =================================================== right: printing, language, monitor, data -->
+          <StackPanel Spacing="8">
+
+            <!-- licence: the machine code and the key box once the trial is over; the Agent also sets the trial here.
+                 While the free trial runs the card is not there for anybody else, and nothing about the trial is counted down. -->
+            <Border Classes="card" Padding="12,10" IsVisible="{Binding License.ShowLicenseCard}">
+              <StackPanel Spacing="8">
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                  <c:Icon Key="key" Width="18" Height="18" Foreground="{DynamicResource Brand}" />
+                  <TextBlock Classes="h3" Text="{loc:T settings.license_title}" />
+                </StackPanel>
+                <Border Classes="soft" IsVisible="{Binding License.ShowStatusLine}">
+                  <StackPanel Orientation="Horizontal" Spacing="10">
+                    <c:Icon Key="{Binding License.StatusIconKey}" Width="18" Height="18" Foreground="{DynamicResource Brand}" VerticalAlignment="Center" />
+                    <TextBlock Text="{Binding License.StatusText}" FontWeight="SemiBold" VerticalAlignment="Center" TextWrapping="Wrap" />
+                  </StackPanel>
+                </Border>
+                <Grid ColumnDefinitions="Auto,*,Auto">
+                  <TextBlock Classes="caption" Text="{loc:T license.machine_code_short}" VerticalAlignment="Center" />
+                  <TextBlock Grid.Column="1" Classes="mono" FontSize="14" FontWeight="Bold" Margin="10,0" Text="{Binding License.MachineCode}" VerticalAlignment="Center" />
+                  <Button Grid.Column="2" Classes="ghost icon" MinHeight="28" Width="30" MinWidth="30" ToolTip.Tip="{loc:T license.copy}" Command="{Binding License.CopyMachineCodeCommand}">
+                    <c:Icon Key="copy" Width="15" Height="15" />
+                  </Button>
+                </Grid>
+                <Button Classes="primary" HorizontalAlignment="Left" Command="{Binding License.OpenCommand}">
+                  <StackPanel Orientation="Horizontal" Spacing="8">
+                    <c:Icon Key="key" Width="16" Height="16" />
+                    <TextBlock Text="{loc:T license.enter_key}" VerticalAlignment="Center" />
+                  </StackPanel>
+                </Button>
+                <TextBlock Classes="caption wrap" Text="{loc:T license.paid_features}" IsVisible="{Binding License.ShowStatusLine}" />
+
+                <!-- only the Agent sees this part -->
+                <StackPanel Spacing="8" IsVisible="{Binding License.IsAgent}">
+                  <Rectangle Classes="divider" />
+                  <TextBlock Classes="h3" Text="{loc:T license.trial_title}" />
+                  <c:AdaptiveGrid MinItemWidth="150" MaxColumns="2">
+                    <StackPanel>
+                      <TextBlock Classes="label" Text="{loc:T license.trial_hours}" />
+                      <TextBox Text="{Binding License.TrialHoursText, Mode=TwoWay}" />
+                    </StackPanel>
+                    <StackPanel>
+                      <TextBlock Classes="label" Text="{loc:T license.trial_tickets}" />
+                      <TextBox Text="{Binding License.TrialTicketsText, Mode=TwoWay}" />
+                    </StackPanel>
+                  </c:AdaptiveGrid>
+                  <TextBlock Classes="caption wrap" Text="{loc:T license.trial_hint}" />
+                  <common:MessageBanner DataContext="{Binding License.TrialMessage}" />
+                  <Button HorizontalAlignment="Left" Command="{Binding License.RestartTrialCommand}">
+                    <StackPanel Orientation="Horizontal" Spacing="7">
+                      <c:Icon Key="refresh" Width="16" Height="16" />
+                      <TextBlock Text="{loc:T license.restart_trial}" VerticalAlignment="Center" />
+                    </StackPanel>
+                  </Button>
+                </StackPanel>
+              </StackPanel>
+            </Border>
+
+            <Border Classes="card" Padding="12,10">
+              <StackPanel Spacing="8">
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                  <c:Icon Key="print" Width="18" Height="18" Foreground="{DynamicResource Brand}" />
+                  <TextBlock Classes="h3" Text="{loc:T settings.section_print}" />
+                </StackPanel>
+                <c:AdaptiveGrid MinItemWidth="170" MaxColumns="2">
+                  <StackPanel>
+                    <TextBlock Classes="label" Text="{loc:T settings.print_mode}" />
+                    <ComboBox ItemsSource="{Binding PrintModeChoices}" SelectedItem="{Binding PrintModeChoice, Mode=TwoWay}">
+                      <ComboBox.ItemTemplate>
+                        <DataTemplate><TextBlock Text="{Binding Text}" /></DataTemplate>
+                      </ComboBox.ItemTemplate>
+                    </ComboBox>
+                  </StackPanel>
+                  <StackPanel>
+                    <TextBlock Classes="label" Text="{loc:T settings.receipt_language}" />
+                    <ComboBox ItemsSource="{Binding LanguageChoices}" SelectedItem="{Binding ReceiptLanguage, Mode=TwoWay}">
+                      <ComboBox.ItemTemplate>
+                        <DataTemplate><TextBlock Text="{Binding Text}" /></DataTemplate>
+                      </ComboBox.ItemTemplate>
+                    </ComboBox>
+                  </StackPanel>
+                  <StackPanel c:AdaptiveGrid.Full="True">
+                    <TextBlock Classes="label" Text="{loc:T settings.printer}" />
+                    <ComboBox ItemsSource="{Binding Printers}" SelectedItem="{Binding SelectedPrinter, Mode=TwoWay}">
+                      <ComboBox.ItemTemplate>
+                        <DataTemplate><TextBlock Text="{Binding Text}" /></DataTemplate>
+                      </ComboBox.ItemTemplate>
+                    </ComboBox>
+                  </StackPanel>
+                </c:AdaptiveGrid>
+                <CheckBox IsChecked="{Binding PrintAfterSave, Mode=TwoWay}" Content="{loc:T settings.print_after}" />
+              </StackPanel>
+            </Border>
+
+            <Border Classes="card" Padding="12,10">
+              <StackPanel Spacing="8">
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                  <c:Icon Key="globe" Width="18" Height="18" Foreground="{DynamicResource Brand}" />
+                  <TextBlock Classes="h3" Text="{loc:T settings.section_general}" />
+                </StackPanel>
+                <c:AdaptiveGrid MinItemWidth="170" MaxColumns="2">
+                  <StackPanel>
+                    <TextBlock Classes="label" Text="{loc:T settings.language}" />
+                    <ComboBox ItemsSource="{Binding LanguageChoices}" SelectedItem="{Binding Language, Mode=TwoWay}">
+                      <ComboBox.ItemTemplate>
+                        <DataTemplate><TextBlock Text="{Binding Text}" /></DataTemplate>
+                      </ComboBox.ItemTemplate>
+                    </ComboBox>
+                  </StackPanel>
+                  <StackPanel>
+                    <TextBlock Classes="label" Text="{loc:T settings.theme}" />
+                    <ComboBox ItemsSource="{Binding ThemeChoices}" SelectedItem="{Binding Theme, Mode=TwoWay}">
+                      <ComboBox.ItemTemplate>
+                        <DataTemplate><TextBlock Text="{Binding Text}" /></DataTemplate>
+                      </ComboBox.ItemTemplate>
+                    </ComboBox>
+                  </StackPanel>
+                </c:AdaptiveGrid>
+              </StackPanel>
+            </Border>
+
+            <Panel>
+              <Border Classes="card" Padding="12,10">
+                <StackPanel Spacing="6">
+                  <Grid ColumnDefinitions="*,Auto">
+                    <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                      <c:Icon Key="signal" Width="18" Height="18" Foreground="{DynamicResource Brand}" />
+                      <TextBlock Classes="h3" Text="{loc:T settings.section_monitor}" />
+                    </StackPanel>
+                    <Button Grid.Column="1" MinHeight="28" Padding="10,0" Command="{Binding ClearMonitorCommand}" Content="{loc:T settings.clear}" />
+                  </Grid>
+                  <TextBlock Classes="caption wrap" Text="{loc:T settings.monitor_hint}" />
+                  <Border Classes="soft" Background="{DynamicResource DisplayBg}" Padding="8" MinHeight="96">
+                    <Grid>
+                      <TextBlock Text="{loc:T settings.monitor_empty}" Foreground="{DynamicResource DisplayMuted}" IsVisible="{Binding IsMonitorEmpty}" TextWrapping="Wrap" />
+                      <ListBox x:Name="MonitorList" Classes="list" MaxHeight="150" ItemsSource="{Binding Live.MonitorLines}" Background="Transparent">
+                        <ListBox.ItemTemplate>
+                          <DataTemplate>
+                            <TextBlock Classes="mono" Text="{Binding}" Foreground="#C9D4E0" />
+                          </DataTemplate>
+                        </ListBox.ItemTemplate>
+                      </ListBox>
+                    </Grid>
+                  </Border>
+                </StackPanel>
+              </Border>
+              <c:LockOverlay IsLocked="{Binding License.IsLocked}" Command="{Binding License.OpenCommand}" CornerRadius="12" />
+            </Panel>
+
+            <Border Classes="card" Padding="12,10">
+              <StackPanel Spacing="6">
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                  <c:Icon Key="database" Width="18" Height="18" Foreground="{DynamicResource Brand}" />
+                  <TextBlock Classes="h3" Text="{loc:T settings.section_data}" />
+                </StackPanel>
+                <StackPanel>
+                  <TextBlock Classes="label" Text="{loc:T settings.data_folder}" />
+                  <TextBlock Classes="mono" FontSize="12" Text="{Binding DataFolder}" TextWrapping="Wrap" />
+                </StackPanel>
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                  <Button Command="{Binding OpenDataFolderCommand}">
+                    <StackPanel Orientation="Horizontal" Spacing="7">
+                      <c:Icon Key="folder" Width="16" Height="16" />
+                      <TextBlock Text="{loc:T settings.open_folder}" VerticalAlignment="Center" />
+                    </StackPanel>
+                  </Button>
+                  <Panel>
+                    <Button Command="{Binding BackupCommand}">
+                      <StackPanel Orientation="Horizontal" Spacing="7">
+                        <c:Icon Key="download" Width="16" Height="16" />
+                        <TextBlock Text="{loc:T settings.backup}" VerticalAlignment="Center" />
+                      </StackPanel>
+                    </Button>
+                    <c:LockOverlay Compact="True" IsLocked="{Binding License.IsLocked}" Command="{Binding License.OpenCommand}" CornerRadius="8" />
+                  </Panel>
+                </StackPanel>
+              </StackPanel>
+            </Border>
+          </StackPanel>
+
+        </c:SplitPanel>
+      </StackPanel>
+    </Border>
+  </ScrollViewer>
+</UserControl>

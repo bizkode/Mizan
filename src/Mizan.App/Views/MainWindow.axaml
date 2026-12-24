@@ -1,0 +1,25 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:loc="using:Mizan.App.Infrastructure"
+        xmlns:vl="using:Mizan.ViewModels.Login"
+        xmlns:vs="using:Mizan.ViewModels.Shell"
+        xmlns:login="using:Mizan.App.Views.Login"
+        xmlns:shell="using:Mizan.App.Views.Shell"
+        x:Class="Mizan.App.Views.MainWindow"
+        Title="{loc:T app.title}"
+        Icon="avares://Mizan/Assets/mizan_logo.ico"
+        Width="1320" Height="820" MinWidth="760" MinHeight="560"
+        WindowStartupLocation="CenterScreen">
+
+  <!-- The window shows either the sign-in screen or the main screen; the view-model decides which. -->
+  <Window.DataTemplates>
+    <DataTemplate DataType="vl:LoginViewModel"><login:LoginView /></DataTemplate>
+    <DataTemplate DataType="vs:ShellViewModel"><shell:ShellView /></DataTemplate>
+  </Window.DataTemplates>
+
+  <TransitioningContentControl Content="{Binding Current}">
+    <TransitioningContentControl.PageTransition>
+      <CrossFade Duration="0:0:0.2" />
+    </TransitioningContentControl.PageTransition>
+  </TransitioningContentControl>
+</Window>

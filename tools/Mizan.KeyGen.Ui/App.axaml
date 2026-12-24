@@ -1,0 +1,150 @@
+<Application xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="Mizan.KeyGen.Ui.KeyMakerApplication"
+             RequestedThemeVariant="Light">
+
+  <!-- Colours (the same crimson / green / gold as the main program) and how the controls look: this window is small, so it is all here. -->
+  <Application.Resources>
+    <ResourceDictionary>
+      <SolidColorBrush x:Key="Bg" Color="#F2F4F7" />
+      <SolidColorBrush x:Key="Surface" Color="#FFFFFF" />
+      <SolidColorBrush x:Key="SurfaceAlt" Color="#F6F7F9" />
+      <SolidColorBrush x:Key="Hover" Color="#ECEFF3" />
+      <SolidColorBrush x:Key="Press" Color="#E1E5EA" />
+      <SolidColorBrush x:Key="Line" Color="#D7DBE2" />
+      <SolidColorBrush x:Key="LineSoft" Color="#E8EBF0" />
+      <SolidColorBrush x:Key="Ink" Color="#262E38" />
+      <SolidColorBrush x:Key="InkMuted" Color="#5F6B7A" />
+      <SolidColorBrush x:Key="Brand" Color="#C8232C" />
+      <SolidColorBrush x:Key="BrandHover" Color="#B01E27" />
+      <SolidColorBrush x:Key="BrandPress" Color="#951920" />
+      <SolidColorBrush x:Key="White" Color="#FFFFFF" />
+      <SolidColorBrush x:Key="GreenSoft" Color="#E3F4EA" />
+      <SolidColorBrush x:Key="GreenInk" Color="#0B6B3A" />
+      <SolidColorBrush x:Key="GoldSoft" Color="#FEF3D6" />
+      <SolidColorBrush x:Key="GoldInk" Color="#8A5A00" />
+      <SolidColorBrush x:Key="DangerSoft" Color="#FDE8E9" />
+      <SolidColorBrush x:Key="DangerInk" Color="#B3171F" />
+    </ResourceDictionary>
+  </Application.Resources>
+
+  <Application.Styles>
+    <FluentTheme>
+      <FluentTheme.Palettes>
+        <ColorPaletteResources x:Key="Light" Accent="#C8232C" RegionColor="#FFFFFF" />
+      </FluentTheme.Palettes>
+    </FluentTheme>
+
+    <!-- window and text -->
+    <Style Selector="Window">
+      <Setter Property="FontSize" Value="13" />
+      <Setter Property="Background" Value="{DynamicResource Bg}" />
+      <Setter Property="Foreground" Value="{DynamicResource Ink}" />
+    </Style>
+    <Style Selector="TextBlock.h1"><Setter Property="FontSize" Value="22" /><Setter Property="FontWeight" Value="Bold" /></Style>
+    <Style Selector="TextBlock.h2"><Setter Property="FontSize" Value="15" /><Setter Property="FontWeight" Value="SemiBold" /></Style>
+    <Style Selector="TextBlock.muted"><Setter Property="Foreground" Value="{DynamicResource InkMuted}" /></Style>
+    <Style Selector="TextBlock.label">
+      <Setter Property="FontSize" Value="12" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+      <Setter Property="Foreground" Value="{DynamicResource InkMuted}" />
+      <Setter Property="Margin" Value="1,0,0,3" />
+    </Style>
+    <Style Selector="TextBlock.wrap"><Setter Property="TextWrapping" Value="Wrap" /></Style>
+    <Style Selector="TextBlock.good"><Setter Property="Foreground" Value="{DynamicResource GreenInk}" /></Style>
+    <Style Selector="TextBlock.bad"><Setter Property="Foreground" Value="{DynamicResource DangerInk}" /></Style>
+    <Style Selector="TextBlock.mono"><Setter Property="FontFamily" Value="Consolas, Courier New, monospace" /></Style>
+    <Style Selector="TextBlock.ended"><Setter Property="Foreground" Value="{DynamicResource DangerInk}" /></Style>
+
+    <!-- cards -->
+    <Style Selector="Border.card">
+      <Setter Property="Background" Value="{DynamicResource Surface}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource LineSoft}" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="CornerRadius" Value="12" />
+      <Setter Property="Padding" Value="16" />
+    </Style>
+    <Style Selector="Border.row">
+      <Setter Property="Background" Value="{DynamicResource SurfaceAlt}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource LineSoft}" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="CornerRadius" Value="10" />
+      <Setter Property="Padding" Value="12,8" />
+      <Setter Property="Margin" Value="0,0,0,6" />
+    </Style>
+
+    <!-- setup card: gold while something needs doing, green when everything is in place -->
+    <Style Selector="Border.setup">
+      <Setter Property="Background" Value="{DynamicResource GoldSoft}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource GoldInk}" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="CornerRadius" Value="12" />
+      <Setter Property="Padding" Value="14,12" />
+    </Style>
+    <Style Selector="Border.setup.ok">
+      <Setter Property="Background" Value="{DynamicResource GreenSoft}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource GreenInk}" />
+    </Style>
+    <Style Selector="Border.setup TextBlock.headline"><Setter Property="Foreground" Value="{DynamicResource GoldInk}" /><Setter Property="FontSize" Value="16" /><Setter Property="FontWeight" Value="Bold" /></Style>
+    <Style Selector="Border.setup.ok TextBlock.headline"><Setter Property="Foreground" Value="{DynamicResource GreenInk}" /></Style>
+
+    <!-- one line after something was done (green) or failed (red) -->
+    <Style Selector="Border.notice">
+      <Setter Property="Background" Value="{DynamicResource GreenSoft}" />
+      <Setter Property="CornerRadius" Value="10" />
+      <Setter Property="Padding" Value="12,8" />
+    </Style>
+    <Style Selector="Border.notice TextBlock"><Setter Property="Foreground" Value="{DynamicResource GreenInk}" /></Style>
+    <Style Selector="Border.notice.error"><Setter Property="Background" Value="{DynamicResource DangerSoft}" /></Style>
+    <Style Selector="Border.notice.error TextBlock"><Setter Property="Foreground" Value="{DynamicResource DangerInk}" /></Style>
+
+    <!-- the result of "Check a key" -->
+    <Style Selector="Border.verdict">
+      <Setter Property="Background" Value="{DynamicResource SurfaceAlt}" />
+      <Setter Property="CornerRadius" Value="10" />
+      <Setter Property="Padding" Value="14,10" />
+    </Style>
+    <Style Selector="Border.verdict.valid"><Setter Property="Background" Value="{DynamicResource GreenSoft}" /></Style>
+    <Style Selector="Border.verdict.invalid"><Setter Property="Background" Value="{DynamicResource DangerSoft}" /></Style>
+    <Style Selector="Border.verdict.valid TextBlock.headline"><Setter Property="Foreground" Value="{DynamicResource GreenInk}" /></Style>
+    <Style Selector="Border.verdict.invalid TextBlock.headline"><Setter Property="Foreground" Value="{DynamicResource DangerInk}" /></Style>
+    <Style Selector="Border.verdict TextBlock.headline"><Setter Property="FontSize" Value="16" /><Setter Property="FontWeight" Value="Bold" /></Style>
+
+    <!-- buttons -->
+    <Style Selector="Button">
+      <Setter Property="CornerRadius" Value="8" />
+      <Setter Property="Padding" Value="14,0" />
+      <Setter Property="MinHeight" Value="34" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+      <Setter Property="Background" Value="{DynamicResource SurfaceAlt}" />
+      <Setter Property="Foreground" Value="{DynamicResource Ink}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource Line}" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="HorizontalContentAlignment" Value="Center" />
+      <Setter Property="VerticalContentAlignment" Value="Center" />
+      <Setter Property="Cursor" Value="Hand" />
+    </Style>
+    <Style Selector="Button:disabled"><Setter Property="Opacity" Value="0.45" /></Style>
+    <Style Selector="Button:pointerover /template/ ContentPresenter#PART_ContentPresenter"><Setter Property="Background" Value="{DynamicResource Hover}" /><Setter Property="BorderBrush" Value="{DynamicResource Line}" /><Setter Property="Foreground" Value="{DynamicResource Ink}" /></Style>
+    <Style Selector="Button:pressed /template/ ContentPresenter#PART_ContentPresenter"><Setter Property="Background" Value="{DynamicResource Press}" /><Setter Property="BorderBrush" Value="{DynamicResource Line}" /><Setter Property="Foreground" Value="{DynamicResource Ink}" /></Style>
+    <Style Selector="Button:disabled /template/ ContentPresenter#PART_ContentPresenter"><Setter Property="Background" Value="{DynamicResource SurfaceAlt}" /><Setter Property="Foreground" Value="{DynamicResource Ink}" /></Style>
+    <Style Selector="Button.primary"><Setter Property="Background" Value="{DynamicResource Brand}" /><Setter Property="Foreground" Value="{DynamicResource White}" /><Setter Property="BorderBrush" Value="{DynamicResource Brand}" /></Style>
+    <Style Selector="Button.primary:pointerover /template/ ContentPresenter#PART_ContentPresenter"><Setter Property="Background" Value="{DynamicResource BrandHover}" /><Setter Property="BorderBrush" Value="{DynamicResource Brand}" /><Setter Property="Foreground" Value="{DynamicResource White}" /></Style>
+    <Style Selector="Button.primary:pressed /template/ ContentPresenter#PART_ContentPresenter"><Setter Property="Background" Value="{DynamicResource BrandPress}" /><Setter Property="BorderBrush" Value="{DynamicResource Brand}" /><Setter Property="Foreground" Value="{DynamicResource White}" /></Style>
+    <Style Selector="Button.primary:disabled /template/ ContentPresenter#PART_ContentPresenter"><Setter Property="Background" Value="{DynamicResource Brand}" /><Setter Property="Foreground" Value="{DynamicResource White}" /></Style>
+    <Style Selector="Button.big"><Setter Property="MinHeight" Value="42" /><Setter Property="FontSize" Value="15" /><Setter Property="Padding" Value="26,0" /></Style>
+
+    <!-- inputs -->
+    <Style Selector="TextBox">
+      <Setter Property="CornerRadius" Value="8" />
+      <Setter Property="MinHeight" Value="34" />
+      <Setter Property="VerticalContentAlignment" Value="Center" />
+    </Style>
+    <Style Selector="TextBox.multi"><Setter Property="AcceptsReturn" Value="True" /><Setter Property="TextWrapping" Value="Wrap" /><Setter Property="VerticalContentAlignment" Value="Top" /></Style>
+    <Style Selector="TextBox:focus /template/ Border#PART_BorderElement"><Setter Property="BorderBrush" Value="{DynamicResource Brand}" /><Setter Property="BorderThickness" Value="1.5" /></Style>
+    <Style Selector="RadioButton"><Setter Property="MinHeight" Value="28" /><Setter Property="Margin" Value="0,0,18,0" /></Style>
+    <Style Selector="CheckBox"><Setter Property="MinHeight" Value="26" /></Style>
+    <Style Selector="TabItem"><Setter Property="FontSize" Value="14" /><Setter Property="FontWeight" Value="SemiBold" /></Style>
+  </Application.Styles>
+
+</Application>

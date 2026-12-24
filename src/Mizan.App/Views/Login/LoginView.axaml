@@ -1,0 +1,91 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="using:Mizan.App.Controls"
+             xmlns:loc="using:Mizan.App.Infrastructure"
+             xmlns:common="using:Mizan.App.Views.Common"
+             xmlns:vm="using:Mizan.ViewModels.Login"
+             x:Class="Mizan.App.Views.Login.LoginView"
+             x:DataType="vm:LoginViewModel">
+
+  <UserControl.Styles>
+    <!-- narrow window: the brand panel on the left disappears and the form takes everything -->
+    <Style Selector="UserControl.narrow Border#BrandPanel"><Setter Property="IsVisible" Value="False" /></Style>
+  </UserControl.Styles>
+
+  <Grid ColumnDefinitions="Auto,*">
+
+    <!-- ===== brand panel ===== -->
+    <Border x:Name="BrandPanel" Width="500" Background="{DynamicResource BrandGradient}" ClipToBounds="True">
+      <Grid>
+        <Ellipse Width="520" Height="520" Fill="#14FFFFFF" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="-220,-200,0,0" />
+        <Ellipse Width="420" Height="420" Fill="#10FFFFFF" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,-180,-160" />
+        <StackPanel VerticalAlignment="Center" Margin="48,0" Spacing="26">
+          <Border Background="White" CornerRadius="22" Padding="22,16" HorizontalAlignment="Left" BoxShadow="0 12 32 -8 #66000000">
+            <Image Source="avares://Mizan/Assets/mizan_logo.jpg" Width="300" />
+          </Border>
+          <TextBlock Text="{loc:T app.subtitle}" FontSize="22" FontWeight="SemiBold" Foreground="White" TextWrapping="Wrap" />
+          <Rectangle Height="3" Width="64" Fill="{DynamicResource Gold}" HorizontalAlignment="Left" RadiusX="2" RadiusY="2" />
+        </StackPanel>
+        <TextBlock Text="{loc:T app.developed_by}" Foreground="#B3FFFFFF" FontSize="12" Margin="48,0,0,28" VerticalAlignment="Bottom" HorizontalAlignment="Left" />
+      </Grid>
+    </Border>
+
+    <!-- ===== sign-in / first-run form ===== -->
+    <Grid Grid.Column="1" Background="{DynamicResource Bg}">
+      <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+        <Border MaxWidth="460" Margin="32,64,32,32" VerticalAlignment="Center">
+          <StackPanel Spacing="16">
+            <TextBlock Classes="h1" Text="{Binding Title}" TextWrapping="Wrap" />
+            <TextBlock Classes="muted wrap" Text="{loc:T login.subtitle}" IsVisible="{Binding IsSignIn}" />
+            <TextBlock Classes="muted wrap" Text="{loc:T login.setup_hint}" IsVisible="{Binding IsFirstRun}" />
+            <TextBlock Classes="muted wrap" Text="{loc:T login.upgrade_hint}" IsVisible="{Binding IsAgentSetup}" />
+
+            <StackPanel IsVisible="{Binding IsSetup}">
+              <TextBlock Classes="label" Text="{loc:T login.fullname}" />
+              <TextBox x:Name="FullNameBox" Text="{Binding FullName, Mode=TwoWay}" />
+            </StackPanel>
+
+            <StackPanel>
+              <TextBlock Classes="label" Text="{loc:T login.username}" />
+              <TextBox x:Name="UsernameBox" Text="{Binding Username, Mode=TwoWay}" />
+            </StackPanel>
+
+            <StackPanel>
+              <TextBlock Classes="label" Text="{loc:T login.password}" />
+              <TextBox Text="{Binding Password, Mode=TwoWay}" PasswordChar="•" />
+              <TextBlock Classes="caption" Margin="2,5,0,0" Text="{loc:T login.password_hint}" IsVisible="{Binding IsSetup}" />
+            </StackPanel>
+
+            <StackPanel IsVisible="{Binding IsSetup}">
+              <TextBlock Classes="label" Text="{loc:T login.confirm}" />
+              <TextBox Text="{Binding Confirm, Mode=TwoWay}" PasswordChar="•" />
+            </StackPanel>
+
+            <StackPanel IsVisible="{Binding IsFirstRun}">
+              <TextBlock Classes="label" Text="{loc:T login.first_ticket}" />
+              <TextBox Text="{Binding FirstTicketText, Mode=TwoWay}" />
+              <TextBlock Classes="caption wrap" Margin="2,5,0,0" Text="{loc:T login.first_ticket_hint}" />
+            </StackPanel>
+
+            <common:MessageBanner DataContext="{Binding Message}" />
+
+            <Button Classes="primary" MinHeight="50" FontSize="16" HorizontalAlignment="Stretch" IsDefault="True" Command="{Binding SubmitCommand}">
+              <StackPanel Orientation="Horizontal" Spacing="10">
+                <c:Icon Key="lock" Width="20" Height="20" />
+                <TextBlock Text="{Binding SubmitText}" VerticalAlignment="Center" />
+              </StackPanel>
+            </Button>
+          </StackPanel>
+        </Border>
+      </ScrollViewer>
+
+      <!-- language switch: also available before signing in -->
+      <Button Classes="ghost" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,16,20,0" Command="{Binding ToggleLanguageCommand}">
+        <StackPanel Orientation="Horizontal" Spacing="8">
+          <c:Icon Key="globe" Width="18" Height="18" />
+          <TextBlock Text="{Binding LanguageButtonText}" VerticalAlignment="Center" />
+        </StackPanel>
+      </Button>
+    </Grid>
+  </Grid>
+</UserControl>

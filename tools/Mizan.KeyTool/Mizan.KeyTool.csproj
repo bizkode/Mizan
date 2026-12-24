@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    KeyTool = everything the seller's key maker does (make the key pair, check the setup, issue / check keys, keep the list of keys sold),
+    with no screen and no console in it. The key maker window (Mizan.KeyGen.Ui) and the command-line tool
+    (Mizan.KeyGen) are thin layers on top of this one library. NOT part of the installer: never give it to a customer.
+  -->
+  <PropertyGroup>
+    <RootNamespace>Mizan.KeyTool</RootNamespace>
+    <AssemblyName>Mizan.KeyTool</AssemblyName>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Mizan.Core\Mizan.Core.csproj" />
+  </ItemGroup>
+
+</Project>

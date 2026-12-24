@@ -1,0 +1,103 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+  <!--
+    Colours and fonts, in one place. Everything else in the program asks for these names with a DynamicResource reference,
+    so changing the look of the whole program means changing this file only.
+    Brand: Mizan navy and amber (the colours of the logo), with forest green for success and red kept for danger only.
+  -->
+
+  <ResourceDictionary.ThemeDictionaries>
+
+    <!-- LIGHT -->
+    <ResourceDictionary x:Key="Light">
+      <SolidColorBrush x:Key="Bg" Color="#F2F4F7" />
+      <SolidColorBrush x:Key="LockVeil" Color="#C8F2F4F7" />
+      <SolidColorBrush x:Key="Surface" Color="#FFFFFF" />
+      <SolidColorBrush x:Key="SurfaceAlt" Color="#F6F7F9" />
+      <SolidColorBrush x:Key="Hover" Color="#ECEFF3" />
+      <SolidColorBrush x:Key="Press" Color="#E1E5EA" />
+      <SolidColorBrush x:Key="Line" Color="#D7DBE2" />
+      <SolidColorBrush x:Key="LineSoft" Color="#E8EBF0" />
+      <SolidColorBrush x:Key="Ink" Color="#262E38" />
+      <SolidColorBrush x:Key="InkMuted" Color="#5F6B7A" />
+      <SolidColorBrush x:Key="InkFaint" Color="#8A94A3" />
+      <SolidColorBrush x:Key="BrandSoft" Color="#E6ECF6" />
+      <SolidColorBrush x:Key="GreenSoft" Color="#E3F4EA" />
+      <SolidColorBrush x:Key="GoldSoft" Color="#FEF3D6" />
+      <SolidColorBrush x:Key="DangerSoft" Color="#FDE8E9" />
+      <SolidColorBrush x:Key="InfoSoft" Color="#E8F0FB" />
+      <SolidColorBrush x:Key="GreenInk" Color="#0B6B3A" />
+      <SolidColorBrush x:Key="GoldInk" Color="#8A5A00" />
+      <SolidColorBrush x:Key="DangerInk" Color="#B3171F" />
+      <SolidColorBrush x:Key="InfoInk" Color="#1F4E8C" />
+      <BoxShadows x:Key="CardShadow">0 1 3 0 #1A101828</BoxShadows>
+    </ResourceDictionary>
+
+    <!-- DARK -->
+    <ResourceDictionary x:Key="Dark">
+      <SolidColorBrush x:Key="Bg" Color="#0E1319" />
+      <SolidColorBrush x:Key="LockVeil" Color="#CC0E1319" />
+      <SolidColorBrush x:Key="Surface" Color="#171E27" />
+      <SolidColorBrush x:Key="SurfaceAlt" Color="#1D2631" />
+      <SolidColorBrush x:Key="Hover" Color="#243040" />
+      <SolidColorBrush x:Key="Press" Color="#2C3A4C" />
+      <SolidColorBrush x:Key="Line" Color="#2D3947" />
+      <SolidColorBrush x:Key="LineSoft" Color="#232E3B" />
+      <SolidColorBrush x:Key="Ink" Color="#E8ECF1" />
+      <SolidColorBrush x:Key="InkMuted" Color="#A3AEBC" />
+      <SolidColorBrush x:Key="InkFaint" Color="#76828F" />
+      <SolidColorBrush x:Key="BrandSoft" Color="#1A2A42" />
+      <SolidColorBrush x:Key="GreenSoft" Color="#16352A" />
+      <SolidColorBrush x:Key="GoldSoft" Color="#3B2F12" />
+      <SolidColorBrush x:Key="DangerSoft" Color="#3C1B1F" />
+      <SolidColorBrush x:Key="InfoSoft" Color="#182B44" />
+      <SolidColorBrush x:Key="GreenInk" Color="#5FD08F" />
+      <SolidColorBrush x:Key="GoldInk" Color="#F5C451" />
+      <SolidColorBrush x:Key="DangerInk" Color="#FF8A90" />
+      <SolidColorBrush x:Key="InfoInk" Color="#8DB8F2" />
+      <BoxShadows x:Key="CardShadow">0 1 3 0 #55000000</BoxShadows>
+    </ResourceDictionary>
+
+  </ResourceDictionary.ThemeDictionaries>
+
+  <!-- Brand colours: the same in light and dark mode -->
+  <SolidColorBrush x:Key="Brand" Color="#1D3A6B" />
+  <SolidColorBrush x:Key="BrandHover" Color="#18315C" />
+  <SolidColorBrush x:Key="BrandPress" Color="#13284C" />
+  <SolidColorBrush x:Key="Green" Color="#0B6B3A" />
+  <SolidColorBrush x:Key="GreenHover" Color="#095C32" />
+  <SolidColorBrush x:Key="GreenPress" Color="#074D2A" />
+  <SolidColorBrush x:Key="Gold" Color="#F2A31B" />
+  <SolidColorBrush x:Key="Danger" Color="#C8232C" />
+  <SolidColorBrush x:Key="White" Color="#FFFFFF" />
+
+  <!-- Navigation rail and the weight display are dark in both modes: the instrument-panel look -->
+  <SolidColorBrush x:Key="Nav" Color="#121820" />
+  <SolidColorBrush x:Key="NavHover" Color="#1C2530" />
+  <SolidColorBrush x:Key="NavSelected" Color="#26313F" />
+  <SolidColorBrush x:Key="NavInk" Color="#C4CCD6" />
+  <SolidColorBrush x:Key="NavInkMuted" Color="#7B8794" />
+  <SolidColorBrush x:Key="NavLine" Color="#26303B" />
+  <SolidColorBrush x:Key="DisplayText" Color="#FFFFFF" />
+  <SolidColorBrush x:Key="DisplayMuted" Color="#8793A1" />
+  <SolidColorBrush x:Key="DisplayGood" Color="#3DDC97" />
+  <SolidColorBrush x:Key="DisplayWarn" Color="#F5B014" />
+  <SolidColorBrush x:Key="DisplayPill" Color="#22FFFFFF" />
+
+  <LinearGradientBrush x:Key="DisplayBg" StartPoint="0%,0%" EndPoint="0%,100%">
+    <GradientStop Offset="0" Color="#1A222C" />
+    <GradientStop Offset="1" Color="#0D1218" />
+  </LinearGradientBrush>
+
+  <LinearGradientBrush x:Key="BrandGradient" StartPoint="0%,0%" EndPoint="100%,100%">
+    <GradientStop Offset="0" Color="#24467F" />
+    <GradientStop Offset="0.6" Color="#162B50" />
+    <GradientStop Offset="1" Color="#101B2B" />
+  </LinearGradientBrush>
+
+  <!-- Fonts: Noto Sans (Latin) + Noto Sans Ethiopic (Amharic) are compiled into the program -->
+  <FontFamily x:Key="UiFont">avares://Mizan/Assets/Fonts#Noto Sans</FontFamily>
+  <FontFamily x:Key="DigitFont">avares://Mizan/Assets/Fonts#Noto Sans Mono</FontFamily>
+
+</ResourceDictionary>
